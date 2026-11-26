@@ -1,0 +1,6 @@
+{
+  "name": "Mapa Hídrico de Sergipe — ETAs e Captações",
+  "description": "Mapa interativo dos 75 municípios de Sergipe com visualização e edição de ETAs, Unidades de Desinfecção e Captações Superficiais e Subterrâneas.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
