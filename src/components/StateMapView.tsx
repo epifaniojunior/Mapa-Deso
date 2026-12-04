@@ -1,4 +1,4 @@
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
   Search,
   ZoomIn,
@@ -43,6 +43,8 @@ export const StateMapView: React.FC<StateMapViewProps> = ({
   onSelectMunicipality,
 }) => {
   const leafletRef = useRef<LeafletMapHandle | null>(null);
+  const stageRef = useRef<HTMLDivElement | null>(null);
+  const tooltipRef = useRef<HTMLDivElement | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [activeFilter, setActiveFilter] = useState<PointType | null>(null);
   const [legendExpanded, setLegendExpanded] = useState(true);
@@ -52,6 +54,8 @@ export const StateMapView: React.FC<StateMapViewProps> = ({
   const [pan, setPan] = useState({ x: 0, y: 0 });
   const [isPanning, setIsPanning] = useState(false);
   const [panStart, setPanStart] = useState({ x: 0, y: 0 });
+  const [stageSize, setStageSize] = useState({ width: 0, height: 0 });
+  const [tooltipSize, setTooltipSize] = useState({ width: 0, height: 0 });
 
   const countsByMun = useMemo(() => {
     const map: Record<string, Record<PointType, number>> = {};
@@ -112,6 +116,41 @@ export const StateMapView: React.FC<StateMapViewProps> = ({
     [municipalities, hoveredMunId]
   );
 
+  // Track the map stage size so the floating tooltip can be clamped to it.
+  useEffect(() => {
+    const el = stageRef.current;
+    if (!el) return;
+
+    const updateStageSize = () => {
+      setStageSize({ width: el.clientWidth, height: el.clientHeight });
+    };
+
+    updateStageSize();
+    const observer = new ResizeObserver(updateStageSize);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  // Clear hover state when switching between the SVG and Leaflet renderers.
+  useEffect(() => {
+    setHoveredMunId(null);
+  }, [mapLayer]);
+
+  // Measure the tooltip so clamping uses its real size instead of hardcoded values.
+  useLayoutEffect(() => {
+    if (!hoveredMun) return;
+    const el = tooltipRef.current;
+    if (!el) return;
+
+    const rect = el.getBoundingClientRect();
+    setTooltipSize((prev) =>
+      Math.abs(prev.width - rect.width) < 0.5 &&
+      Math.abs(prev.height - rect.height) < 0.5
+        ? prev
+        : { width: rect.width, height: rect.height }
+    );
+  }, [hoveredMun, countsByMun]);
+
   const handleWheel = (e: React.WheelEvent<HTMLDivElement>) => {
     if (mapLayer !== 'clean') return;
     e.preventDefault();
@@ -126,10 +165,9 @@ export const StateMapView: React.FC<StateMapViewProps> = ({
   };
 
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    if (mapLayer !== 'clean') return;
     const rect = e.currentTarget.getBoundingClientRect();
     setMousePos({ x: e.clientX - rect.left, y: e.clientY - rect.top });
-    if (isPanning) {
+    if (mapLayer === 'clean' && isPanning) {
       setPan({ x: e.clientX - panStart.x, y: e.clientY - panStart.y });
     }
   };
@@ -162,6 +200,35 @@ export const StateMapView: React.FC<StateMapViewProps> = ({
       setPan({ x: 0, y: 0 });
     }
   };
+
+  // Clamp the hover tooltip inside the map stage (never the window) and flip it
+  // to the left of the cursor when there is not enough room on the right.
+  const tooltipMargin = 8;
+  const tooltipOffset = 16;
+  const tooltipWidth = tooltipSize.width || 260;
+  const tooltipHeight = tooltipSize.height || 170;
+
+  let tooltipLeft = mousePos.x + tooltipOffset;
+  if (
+    stageSize.width > 0 &&
+    tooltipLeft + tooltipWidth + tooltipMargin > stageSize.width
+  ) {
+    tooltipLeft = mousePos.x - tooltipWidth - tooltipOffset;
+  }
+  if (stageSize.width > 0) {
+    tooltipLeft = Math.max(
+      tooltipMargin,
+      Math.min(tooltipLeft, stageSize.width - tooltipWidth - tooltipMargin)
+    );
+  }
+
+  let tooltipTop = Math.max(mousePos.y - 12, tooltipMargin);
+  if (stageSize.height > 0) {
+    tooltipTop = Math.max(
+      tooltipMargin,
+      Math.min(tooltipTop, stageSize.height - tooltipHeight - tooltipMargin)
+    );
+  }
 
   return (
     <div className="flex flex-1 min-h-0 flex-col lg:flex-row bg-slate-50">
@@ -245,6 +312,7 @@ export const StateMapView: React.FC<StateMapViewProps> = ({
 
       {/* Main State Map Viewport */}
       <div
+        ref={stageRef}
         className={`flex-1 relative overflow-hidden bg-white select-none ${
           mapLayer === 'clean' && zoom > 1
             ? isPanning
@@ -416,8 +484,13 @@ export const StateMapView: React.FC<StateMapViewProps> = ({
               {/* 4-Quadrant Summary Circle Icons (PDF Page 1 standard) */}
               {munPaths.map(({ mun, cx, cy }) => {
                 const c = countsByMun[mun.id];
+                const total =
+                  c.ETA + c.UD + c.CAPTACAO_SUPERFICIAL + c.CAPTACAO_SUBTERRANEA;
                 const matchesFilter = !activeFilter || c[activeFilter] > 0;
                 const isHovered = hoveredMunId === mun.id;
+
+                // Municipalities without any point get no summary icon at all.
+                if (total === 0) return null;
 
                 if (activeFilter && !matchesFilter && !isHovered) {
                   return (
@@ -467,10 +540,12 @@ export const StateMapView: React.FC<StateMapViewProps> = ({
         {/* Floating Hover Tooltip */}
         {hoveredMun && !isPanning && (
           <div
-            className="pointer-events-none absolute z-20 bg-slate-900 text-white rounded-md px-3.5 py-2.5 shadow-lg max-w-[260px]"
+            ref={tooltipRef}
+            className="pointer-events-none absolute z-20 bg-slate-900 text-white rounded-md px-3.5 py-2.5 shadow-lg"
             style={{
-              left: Math.min(mousePos.x + 16, window.innerWidth - 280),
-              top: Math.max(mousePos.y - 12, 16),
+              left: tooltipLeft,
+              top: tooltipTop,
+              maxWidth: 'min(260px, calc(100% - 16px))',
             }}
           >
             <div className="text-sm font-semibold leading-snug">

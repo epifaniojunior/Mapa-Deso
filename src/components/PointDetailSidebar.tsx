@@ -4,6 +4,7 @@ import {
   ChevronLeft,
   ChevronRight,
   Move,
+  Navigation,
   Trash2,
   Plus,
   CheckCircle2,
@@ -87,6 +88,9 @@ export const PointDetailSidebar: React.FC<PointDetailSidebarProps> = ({
   const [confirmDelete, setConfirmDelete] = useState(false);
 
   const cfg = POINT_TYPE_CONFIG[point.type];
+  const directionsUrl = `https://www.google.com/maps/dir/?api=1&destination=${point.lat.toFixed(
+    6
+  )},${point.lon.toFixed(6)}`;
 
   const handleFieldChange = <K extends keyof WaterPoint>(
     key: K,
@@ -339,6 +343,17 @@ export const PointDetailSidebar: React.FC<PointDetailSidebarProps> = ({
                   </dd>
                 </div>
               </dl>
+              <a
+                href={directionsUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                title="Abrir rota até este ponto no Google Maps"
+                aria-label={`Criar rota até ${point.name} no Google Maps`}
+                className="inline-flex w-full items-center justify-center gap-1.5 px-2.5 py-1.5 text-xs font-medium text-slate-700 bg-white border border-slate-200 rounded hover:bg-slate-50 transition-colors cursor-pointer"
+              >
+                <Navigation className="w-3.5 h-3.5" aria-hidden="true" />
+                Criar rota
+              </a>
             </section>
 
             <section className="space-y-2">

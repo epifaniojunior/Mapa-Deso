@@ -103,6 +103,51 @@ function computeMunicipalityBounds(
       );
 }
 
+function getSummaryBaseRadius(zoom: number): number {
+  return zoom >= 11 ? 14 : zoom >= 10 ? 12.5 : zoom <= 8 ? 9.5 : 11;
+}
+
+function createSummaryDivIcon(
+  counts: Record<PointType, number>,
+  isHovered: boolean,
+  baseR: number,
+  activeFilter: PointType | null
+): L.DivIcon {
+  const matchesFilter = !activeFilter || counts[activeFilter] > 0;
+
+  let html: string;
+  let boxSize = 10;
+
+  if (activeFilter && !matchesFilter && !isHovered) {
+    html = `<svg width="10" height="10" viewBox="-5 -5 10 10" style="display:block;overflow:visible;"><circle cx="0" cy="0" r="3" fill="#94A3B8" fill-opacity="0.55" stroke="#ffffff" stroke-width="0.8"/></svg>`;
+  } else {
+    const r = isHovered ? baseR * 1.22 : baseR;
+    boxSize = Math.ceil(r * 2 + 8);
+    const half = boxSize / 2;
+    const svgInner = renderToStaticMarkup(
+      <QuadrantSummaryIcon
+        cx={0}
+        cy={0}
+        r={baseR}
+        counts={counts}
+        highlightAll={true}
+        isHovered={isHovered}
+        activeFilter={activeFilter}
+      />
+    );
+    html = `<svg width="${boxSize}" height="${boxSize}" viewBox="${-half} ${-half} ${boxSize} ${boxSize}" style="display:block;overflow:visible;">${svgInner}</svg>`;
+  }
+
+  return L.divIcon({
+    // Summary markers are purely visual: they must never steal pointer events
+    // from the municipality polygons underneath them.
+    className: 'pointer-events-none',
+    html,
+    iconSize: [boxSize, boxSize],
+    iconAnchor: [boxSize / 2, boxSize / 2],
+  });
+}
+
 /* ============================================================================
  * 1. State-wide Leaflet Map (75 municipalities + 4-quadrant summary markers)
  * ========================================================================== */
@@ -137,6 +182,7 @@ export const LeafletStateMap = forwardRef<LeafletMapHandle, LeafletStateMapProps
     const markerLayerRef = useRef<L.LayerGroup | null>(null);
     const polygonsByMunRef = useRef<Record<string, L.Polygon>>({});
     const summaryMarkersByMunRef = useRef<Record<string, L.Marker>>({});
+    const previousHoveredMunIdRef = useRef<string | null>(null);
     const stateBoundsRef = useRef<L.LatLngBounds | null>(null);
 
     const [leafletZoom, setLeafletZoom] = useState<number>(9);
@@ -188,17 +234,8 @@ export const LeafletStateMap = forwardRef<LeafletMapHandle, LeafletStateMapProps
       const handleZoomEnd = () => {
         setLeafletZoom(map.getZoom());
       };
-      const handleMouseMove = (e: L.LeafletMouseEvent) => {
-        if (hoveredMunIdRef.current) {
-          callbacksRef.current.onHoverChange(hoveredMunIdRef.current, {
-            x: e.containerPoint.x,
-            y: e.containerPoint.y,
-          });
-        }
-      };
 
       map.on('zoomend', handleZoomEnd);
-      map.on('mousemove', handleMouseMove);
 
       const resizeObserver = new ResizeObserver(() => {
         map.invalidateSize({ animate: false });
@@ -208,7 +245,6 @@ export const LeafletStateMap = forwardRef<LeafletMapHandle, LeafletStateMapProps
       return () => {
         resizeObserver.disconnect();
         map.off('zoomend', handleZoomEnd);
-        map.off('mousemove', handleMouseMove);
         map.remove();
         mapRef.current = null;
         tileGroupRef.current = null;
@@ -216,6 +252,7 @@ export const LeafletStateMap = forwardRef<LeafletMapHandle, LeafletStateMapProps
         markerLayerRef.current = null;
         polygonsByMunRef.current = {};
         summaryMarkersByMunRef.current = {};
+        previousHoveredMunIdRef.current = null;
       };
       // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
@@ -266,12 +303,6 @@ export const LeafletStateMap = forwardRef<LeafletMapHandle, LeafletStateMapProps
             y: e.containerPoint.y,
           });
         });
-        polygon.on('mousemove', (e) => {
-          callbacksRef.current.onHoverChange(mun.id, {
-            x: e.containerPoint.x,
-            y: e.containerPoint.y,
-          });
-        });
         polygon.on('mouseout', () => {
           callbacksRef.current.onHoverChange(null);
         });
@@ -284,12 +315,8 @@ export const LeafletStateMap = forwardRef<LeafletMapHandle, LeafletStateMapProps
       }
     }, [municipalities]);
 
-    // Update polygon styles & 4-quadrant markers on hover, filter, zoom, or layer change
+    // Update polygon styles without recreating any layer
     useEffect(() => {
-      const markerGroup = markerLayerRef.current;
-      if (!markerGroup) return;
-
-      // Update polygon styles without recreating layers
       for (const mun of municipalities) {
         const poly = polygonsByMunRef.current[mun.id];
         if (!poly) continue;
@@ -335,64 +362,64 @@ export const LeafletStateMap = forwardRef<LeafletMapHandle, LeafletStateMapProps
           poly.bringToFront();
         }
       }
+    }, [municipalities, countsByMun, activeFilter, hoveredMunId, mapLayer]);
 
-      // Sync QuadrantSummaryIcon markers
+    // Create the summary markers only when their data, filter, zoom, or base
+    // layer changes. Hover changes are handled by the effect below, so moving
+    // the mouse never rebuilds all 75 divIcon markers.
+    useEffect(() => {
+      const markerGroup = markerLayerRef.current;
+      if (!markerGroup) return;
+
       markerGroup.clearLayers();
       summaryMarkersByMunRef.current = {};
 
-      const baseR =
-        leafletZoom >= 11 ? 14 : leafletZoom >= 10 ? 12.5 : leafletZoom <= 8 ? 9.5 : 11;
+      const baseR = getSummaryBaseRadius(leafletZoom);
+      const currentHoveredMunId = hoveredMunIdRef.current;
 
       for (const mun of municipalities) {
-        const c = countsByMun[mun.id] || {
-          ETA: 0,
-          UD: 0,
-          CAPTACAO_SUPERFICIAL: 0,
-          CAPTACAO_SUBTERRANEA: 0,
-        };
-        const matchesFilter = !activeFilter || c[activeFilter] > 0;
-        const isHovered = hoveredMunId === mun.id;
+        const c = countsByMun[mun.id];
+        if (!c) continue;
 
-        let html = '';
-        let boxSize = 10;
+        const total =
+          c.ETA + c.UD + c.CAPTACAO_SUPERFICIAL + c.CAPTACAO_SUBTERRANEA;
+        // No point in this municipality: do not render a summary marker.
+        if (total === 0) continue;
 
-        if (activeFilter && !matchesFilter && !isHovered) {
-          boxSize = 10;
-          html = `<svg width="10" height="10" viewBox="-5 -5 10 10" style="display:block;overflow:visible;"><circle cx="0" cy="0" r="3" fill="#94A3B8" fill-opacity="0.55" stroke="#ffffff" stroke-width="0.8"/></svg>`;
-        } else {
-          const r = isHovered ? baseR * 1.22 : baseR;
-          boxSize = Math.ceil(r * 2 + 8);
-          const half = boxSize / 2;
-          const svgInner = renderToStaticMarkup(
-            <QuadrantSummaryIcon
-              cx={0}
-              cy={0}
-              r={baseR}
-              counts={c}
-              highlightAll={true}
-              isHovered={isHovered}
-              activeFilter={activeFilter}
-            />
-          );
-          html = `<svg width="${boxSize}" height="${boxSize}" viewBox="${-half} ${-half} ${boxSize} ${boxSize}" style="display:block;overflow:visible;">${svgInner}</svg>`;
-        }
-
-        const icon = L.divIcon({
-          className: '',
-          html,
-          iconSize: [boxSize, boxSize],
-          iconAnchor: [boxSize / 2, boxSize / 2],
-        });
-
+        const isHovered = currentHoveredMunId === mun.id;
         const marker = L.marker([mun.centroid[1], mun.centroid[0]], {
-          icon,
+          icon: createSummaryDivIcon(c, isHovered, baseR, activeFilter),
           interactive: false,
           zIndexOffset: isHovered ? 500 : 0,
         });
         marker.addTo(markerGroup);
         summaryMarkersByMunRef.current[mun.id] = marker;
       }
-    }, [municipalities, countsByMun, activeFilter, hoveredMunId, mapLayer, leafletZoom]);
+
+      previousHoveredMunIdRef.current = currentHoveredMunId;
+    }, [municipalities, countsByMun, activeFilter, mapLayer, leafletZoom]);
+
+    // On hover, restyle only the marker that lost hover and the one that gained it.
+    useEffect(() => {
+      const previousMunId = previousHoveredMunIdRef.current;
+      if (previousMunId === hoveredMunId) return;
+
+      const baseR = getSummaryBaseRadius(leafletZoom);
+
+      const updateMarker = (munId: string, isHovered: boolean) => {
+        const marker = summaryMarkersByMunRef.current[munId];
+        const c = countsByMun[munId];
+        if (!marker || !c) return;
+
+        marker.setIcon(createSummaryDivIcon(c, isHovered, baseR, activeFilter));
+        marker.setZIndexOffset(isHovered ? 500 : 0);
+      };
+
+      if (previousMunId) updateMarker(previousMunId, false);
+      if (hoveredMunId) updateMarker(hoveredMunId, true);
+
+      previousHoveredMunIdRef.current = hoveredMunId;
+    }, [hoveredMunId, countsByMun, activeFilter, leafletZoom]);
 
     return (
       <div
