@@ -142,11 +142,18 @@ export const PointDetailSidebar: React.FC<PointDetailSidebarProps> = ({
 
   return (
     <aside
-      aria-label="Detalhes do ponto selecionado"
-      className="w-full lg:w-[400px] shrink-0 bg-white border-t lg:border-t-0 lg:border-l border-slate-200 flex flex-col min-h-0"
+      role="region"
+      aria-labelledby="point-detail-title"
+      className="absolute inset-x-0 bottom-0 z-40 max-h-[75%] rounded-t-2xl border-t border-slate-200 bg-white flex flex-col shadow-[0_-8px_30px_rgba(15,23,42,0.18)] overflow-hidden lg:static lg:inset-auto lg:z-auto lg:max-h-none lg:w-[360px] xl:w-[400px] lg:rounded-none lg:border-t-0 lg:border-l lg:shadow-none"
     >
+      {/* Mobile drag-handle affordance */}
+      <div
+        aria-hidden="true"
+        className="lg:hidden mx-auto mt-2 h-1.5 w-10 rounded-full bg-slate-300 shrink-0"
+      />
+
       {/* Header */}
-      <div className="p-5 border-b border-slate-200 flex items-start justify-between gap-3">
+      <div className="p-4 sm:p-5 border-b border-slate-200 flex items-start justify-between gap-3 shrink-0">
         <div className="flex items-start gap-3 min-w-0">
           <div className="mt-0.5 shrink-0">
             <StationMarkerIcon type={point.type} size={28} selected />
@@ -155,7 +162,10 @@ export const PointDetailSidebar: React.FC<PointDetailSidebarProps> = ({
             <div className="text-xs text-slate-500 truncate">
               {cfg.shortLabel} · {municipalityName}
             </div>
-            <h2 className="text-base font-bold text-slate-900 leading-snug break-words">
+            <h2
+              id="point-detail-title"
+              className="text-base font-bold text-slate-900 leading-snug break-words"
+            >
               {point.name}
             </h2>
             <div className="mt-1 flex items-center gap-2 flex-wrap">
@@ -182,8 +192,8 @@ export const PointDetailSidebar: React.FC<PointDetailSidebarProps> = ({
         <button
           type="button"
           onClick={onClose}
-          title="Fechar barra lateral"
-          className="p-1.5 text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-md transition-colors cursor-pointer shrink-0"
+          title="Fechar detalhes"
+          className="h-11 w-11 -mr-2 -mt-1 grid place-items-center text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-md transition-colors cursor-pointer shrink-0"
         >
           <X className="w-4 h-4" />
         </button>
@@ -191,7 +201,7 @@ export const PointDetailSidebar: React.FC<PointDetailSidebarProps> = ({
 
       {/* Point Sequence Stepper */}
       {totalPoints > 1 && (
-        <div className="px-5 py-2 border-b border-slate-100 bg-slate-50/70 flex items-center justify-between text-xs text-slate-600">
+        <div className="px-4 sm:px-5 py-2 border-b border-slate-100 bg-slate-50/70 flex items-center justify-between text-xs text-slate-600">
           <span className="tabular-nums">
             Ponto {pointIndex + 1} de {totalPoints} em {municipalityName}
           </span>
@@ -200,7 +210,7 @@ export const PointDetailSidebar: React.FC<PointDetailSidebarProps> = ({
               type="button"
               onClick={() => onNavigatePoint('prev')}
               title="Ponto anterior"
-              className="p-1 hover:bg-white border border-transparent hover:border-slate-200 rounded transition-colors cursor-pointer"
+              className="h-11 w-11 grid place-items-center hover:bg-white border border-transparent hover:border-slate-200 rounded transition-colors cursor-pointer"
             >
               <ChevronLeft className="w-4 h-4" />
             </button>
@@ -208,7 +218,7 @@ export const PointDetailSidebar: React.FC<PointDetailSidebarProps> = ({
               type="button"
               onClick={() => onNavigatePoint('next')}
               title="Próximo ponto"
-              className="p-1 hover:bg-white border border-transparent hover:border-slate-200 rounded transition-colors cursor-pointer"
+              className="h-11 w-11 grid place-items-center hover:bg-white border border-transparent hover:border-slate-200 rounded transition-colors cursor-pointer"
             >
               <ChevronRight className="w-4 h-4" />
             </button>
@@ -217,7 +227,7 @@ export const PointDetailSidebar: React.FC<PointDetailSidebarProps> = ({
       )}
 
       {/* Body */}
-      <div className="flex-1 overflow-y-auto p-5 space-y-6">
+      <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-5 space-y-6 pb-[calc(1rem_+_env(safe-area-inset-bottom,0px))] lg:pb-5">
         {mode === 'view' ? (
           <>
             {/* View Mode Sections */}
@@ -230,28 +240,28 @@ export const PointDetailSidebar: React.FC<PointDetailSidebarProps> = ({
                   <dt className="text-xs text-slate-500">Classificação</dt>
                   <dd className="text-slate-900 font-medium">{cfg.detailLabel}</dd>
                 </div>
-                <div className="grid grid-cols-2 gap-3">
-                  <div>
+                <div className="grid grid-cols-2 max-[359px]:grid-cols-1 gap-3">
+                  <div className="min-w-0">
                     <dt className="text-xs text-slate-500">ID</dt>
                     <dd className="font-mono text-xs font-semibold text-slate-900 tabular-nums mt-0.5">
                       {point.officialId || '—'}
                     </dd>
                   </div>
-                  <div>
+                  <div className="min-w-0">
                     <dt className="text-xs text-slate-500">Código</dt>
                     <dd className="font-mono text-xs text-slate-800 tabular-nums mt-0.5">
                       {point.code || '—'}
                     </dd>
                   </div>
                 </div>
-                <div className="grid grid-cols-2 gap-3">
-                  <div>
+                <div className="grid grid-cols-2 max-[359px]:grid-cols-1 gap-3">
+                  <div className="min-w-0">
                     <dt className="text-xs text-slate-500">Regional</dt>
                     <dd className="text-xs text-slate-800 mt-0.5">
                       {point.regional || '—'}
                     </dd>
                   </div>
-                  <div>
+                  <div className="min-w-0">
                     <dt className="text-xs text-slate-500">Operador</dt>
                     <dd className="text-xs text-slate-800 mt-0.5">
                       {point.operator || '—'}
@@ -266,14 +276,14 @@ export const PointDetailSidebar: React.FC<PointDetailSidebarProps> = ({
                 Dados Técnicos e Operacionais
               </h3>
               <dl className="space-y-2.5 text-sm">
-                <div className="grid grid-cols-2 gap-3">
-                  <div>
+                <div className="grid grid-cols-2 max-[359px]:grid-cols-1 gap-3">
+                  <div className="min-w-0">
                     <dt className="text-xs text-slate-500">Vazão Nominal</dt>
                     <dd className="text-slate-900 font-medium tabular-nums">
                       {point.flowRate || 'Não informada'}
                     </dd>
                   </div>
-                  <div>
+                  <div className="min-w-0">
                     <dt className="text-xs text-slate-500">População Atendida</dt>
                     <dd className="text-slate-900 font-medium tabular-nums">
                       {point.populationServed || 'Não informada'}
@@ -300,8 +310,8 @@ export const PointDetailSidebar: React.FC<PointDetailSidebarProps> = ({
                 Localização Geográfica
               </h3>
               <dl className="space-y-2.5 text-xs">
-                <div className="grid grid-cols-2 gap-3">
-                  <div>
+                <div className="grid grid-cols-2 max-[359px]:grid-cols-1 gap-3">
+                  <div className="min-w-0">
                     <dt className="text-slate-500">Latitude (SIRGAS 2000)</dt>
                     <dd className="font-mono text-slate-900 tabular-nums mt-0.5">
                       {point.lat.toFixed(6)}
@@ -310,7 +320,7 @@ export const PointDetailSidebar: React.FC<PointDetailSidebarProps> = ({
                       {formatCoord(point.lat, 'lat')}
                     </dd>
                   </div>
-                  <div>
+                  <div className="min-w-0">
                     <dt className="text-slate-500">Longitude (SIRGAS 2000)</dt>
                     <dd className="font-mono text-slate-900 tabular-nums mt-0.5">
                       {point.lon.toFixed(6)}
@@ -321,14 +331,14 @@ export const PointDetailSidebar: React.FC<PointDetailSidebarProps> = ({
                   </div>
                 </div>
                 {point.estex !== undefined && point.nortey !== undefined && (
-                  <div className="grid grid-cols-2 gap-3 pt-1.5 border-t border-slate-100">
-                    <div>
+                  <div className="grid grid-cols-2 max-[359px]:grid-cols-1 gap-3 pt-1.5 border-t border-slate-100">
+                    <div className="min-w-0">
                       <dt className="text-slate-500">UTM Leste (estex)</dt>
                       <dd className="font-mono text-slate-800 tabular-nums mt-0.5">
                         {point.estex.toFixed(3)} m
                       </dd>
                     </div>
-                    <div>
+                    <div className="min-w-0">
                       <dt className="text-slate-500">UTM Norte (nortey)</dt>
                       <dd className="font-mono text-slate-800 tabular-nums mt-0.5">
                         {point.nortey.toFixed(3)} m
@@ -402,12 +412,12 @@ export const PointDetailSidebar: React.FC<PointDetailSidebarProps> = ({
                   type="text"
                   value={point.name}
                   onChange={(e) => handleFieldChange('name', e.target.value)}
-                  className="w-full px-3 py-1.5 text-sm border border-slate-200 rounded-md focus:outline-none focus:border-slate-400"
+                  className="w-full px-3 py-2.5 text-base sm:py-1.5 sm:text-sm border border-slate-200 rounded-md focus:outline-none focus:border-slate-400"
                 />
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
-                <div>
+              <div className="grid grid-cols-2 max-[359px]:grid-cols-1 gap-3">
+                <div className="min-w-0">
                   <label
                     htmlFor="pt-type"
                     className="block text-xs font-medium text-slate-700 mb-1"
@@ -420,7 +430,7 @@ export const PointDetailSidebar: React.FC<PointDetailSidebarProps> = ({
                     onChange={(e) =>
                       handleFieldChange('type', e.target.value as PointType)
                     }
-                    className="w-full px-2.5 py-1.5 text-xs border border-slate-200 rounded-md bg-white focus:outline-none focus:border-slate-400"
+                    className="w-full px-2.5 py-2.5 text-base sm:py-1.5 sm:text-xs border border-slate-200 rounded-md bg-white focus:outline-none focus:border-slate-400"
                   >
                     {POINT_TYPE_ORDER.map((t) => (
                       <option key={t} value={t}>
@@ -429,7 +439,7 @@ export const PointDetailSidebar: React.FC<PointDetailSidebarProps> = ({
                     ))}
                   </select>
                 </div>
-                <div>
+                <div className="min-w-0">
                   <label
                     htmlFor="pt-status"
                     className="block text-xs font-medium text-slate-700 mb-1"
@@ -445,7 +455,7 @@ export const PointDetailSidebar: React.FC<PointDetailSidebarProps> = ({
                         e.target.value as OperationalStatus
                       )
                     }
-                    className="w-full px-2.5 py-1.5 text-xs border border-slate-200 rounded-md bg-white focus:outline-none focus:border-slate-400"
+                    className="w-full px-2.5 py-2.5 text-base sm:py-1.5 sm:text-xs border border-slate-200 rounded-md bg-white focus:outline-none focus:border-slate-400"
                   >
                     {OPERATIONAL_STATUSES.map((s) => (
                       <option key={s} value={s}>
@@ -456,8 +466,8 @@ export const PointDetailSidebar: React.FC<PointDetailSidebarProps> = ({
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
-                <div>
+              <div className="grid grid-cols-2 max-[359px]:grid-cols-1 gap-3">
+                <div className="min-w-0">
                   <label
                     htmlFor="pt-official-id"
                     className="block text-xs font-medium text-slate-700 mb-1"
@@ -472,10 +482,10 @@ export const PointDetailSidebar: React.FC<PointDetailSidebarProps> = ({
                     onChange={(e) =>
                       handleFieldChange('officialId', e.target.value)
                     }
-                    className="w-full px-2.5 py-1.5 text-xs font-mono border border-slate-200 rounded-md focus:outline-none focus:border-slate-400"
+                    className="w-full px-2.5 py-2.5 text-base sm:py-1.5 sm:text-xs font-mono border border-slate-200 rounded-md focus:outline-none focus:border-slate-400"
                   />
                 </div>
-                <div>
+                <div className="min-w-0">
                   <label
                     htmlFor="pt-code"
                     className="block text-xs font-medium text-slate-700 mb-1"
@@ -487,13 +497,13 @@ export const PointDetailSidebar: React.FC<PointDetailSidebarProps> = ({
                     type="text"
                     value={point.code}
                     onChange={(e) => handleFieldChange('code', e.target.value)}
-                    className="w-full px-2.5 py-1.5 text-xs font-mono border border-slate-200 rounded-md focus:outline-none focus:border-slate-400"
+                    className="w-full px-2.5 py-2.5 text-base sm:py-1.5 sm:text-xs font-mono border border-slate-200 rounded-md focus:outline-none focus:border-slate-400"
                   />
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
-                <div>
+              <div className="grid grid-cols-2 max-[359px]:grid-cols-1 gap-3">
+                <div className="min-w-0">
                   <label
                     htmlFor="pt-regional"
                     className="block text-xs font-medium text-slate-700 mb-1"
@@ -508,10 +518,10 @@ export const PointDetailSidebar: React.FC<PointDetailSidebarProps> = ({
                     onChange={(e) =>
                       handleFieldChange('regional', e.target.value)
                     }
-                    className="w-full px-2.5 py-1.5 text-xs border border-slate-200 rounded-md focus:outline-none focus:border-slate-400"
+                    className="w-full px-2.5 py-2.5 text-base sm:py-1.5 sm:text-xs border border-slate-200 rounded-md focus:outline-none focus:border-slate-400"
                   />
                 </div>
-                <div>
+                <div className="min-w-0">
                   <label
                     htmlFor="pt-operator"
                     className="block text-xs font-medium text-slate-700 mb-1"
@@ -523,15 +533,15 @@ export const PointDetailSidebar: React.FC<PointDetailSidebarProps> = ({
                     type="text"
                     value={point.operator}
                     onChange={(e) => handleFieldChange('operator', e.target.value)}
-                    className="w-full px-2.5 py-1.5 text-xs border border-slate-200 rounded-md focus:outline-none focus:border-slate-400"
+                    className="w-full px-2.5 py-2.5 text-base sm:py-1.5 sm:text-xs border border-slate-200 rounded-md focus:outline-none focus:border-slate-400"
                   />
                 </div>
               </div>
             </div>
 
             <div className="pt-3 border-t border-slate-100 space-y-3">
-              <div className="grid grid-cols-2 gap-3">
-                <div>
+              <div className="grid grid-cols-2 max-[359px]:grid-cols-1 gap-3">
+                <div className="min-w-0">
                   <label
                     htmlFor="pt-flow"
                     className="block text-xs font-medium text-slate-700 mb-1"
@@ -544,10 +554,10 @@ export const PointDetailSidebar: React.FC<PointDetailSidebarProps> = ({
                     value={point.flowRate}
                     placeholder="Ex.: 35,0 L/s"
                     onChange={(e) => handleFieldChange('flowRate', e.target.value)}
-                    className="w-full px-2.5 py-1.5 text-xs border border-slate-200 rounded-md focus:outline-none focus:border-slate-400"
+                    className="w-full px-2.5 py-2.5 text-base sm:py-1.5 sm:text-xs border border-slate-200 rounded-md focus:outline-none focus:border-slate-400"
                   />
                 </div>
-                <div>
+                <div className="min-w-0">
                   <label
                     htmlFor="pt-pop"
                     className="block text-xs font-medium text-slate-700 mb-1"
@@ -562,7 +572,7 @@ export const PointDetailSidebar: React.FC<PointDetailSidebarProps> = ({
                     onChange={(e) =>
                       handleFieldChange('populationServed', e.target.value)
                     }
-                    className="w-full px-2.5 py-1.5 text-xs border border-slate-200 rounded-md focus:outline-none focus:border-slate-400"
+                    className="w-full px-2.5 py-2.5 text-base sm:py-1.5 sm:text-xs border border-slate-200 rounded-md focus:outline-none focus:border-slate-400"
                   />
                 </div>
               </div>
@@ -579,7 +589,7 @@ export const PointDetailSidebar: React.FC<PointDetailSidebarProps> = ({
                   type="text"
                   value={point.waterSource}
                   onChange={(e) => handleFieldChange('waterSource', e.target.value)}
-                  className="w-full px-2.5 py-1.5 text-xs border border-slate-200 rounded-md focus:outline-none focus:border-slate-400"
+                  className="w-full px-2.5 py-2.5 text-base sm:py-1.5 sm:text-xs border border-slate-200 rounded-md focus:outline-none focus:border-slate-400"
                 />
               </div>
 
@@ -597,7 +607,7 @@ export const PointDetailSidebar: React.FC<PointDetailSidebarProps> = ({
                   onChange={(e) =>
                     handleFieldChange('treatmentProcess', e.target.value)
                   }
-                  className="w-full px-2.5 py-1.5 text-xs border border-slate-200 rounded-md focus:outline-none focus:border-slate-400"
+                  className="w-full px-2.5 py-2.5 text-base sm:py-1.5 sm:text-xs border border-slate-200 rounded-md focus:outline-none focus:border-slate-400"
                 />
               </div>
             </div>
@@ -610,7 +620,7 @@ export const PointDetailSidebar: React.FC<PointDetailSidebarProps> = ({
                 <button
                   type="button"
                   onClick={() => onToggleReposition(point.id)}
-                  className={`inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium rounded border transition-colors cursor-pointer ${
+                  className={`inline-flex items-center gap-1.5 min-h-11 px-2.5 py-1 text-xs font-medium rounded border transition-colors cursor-pointer ${
                     isRepositioning
                       ? 'bg-slate-900 text-white border-slate-900'
                       : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
@@ -620,8 +630,8 @@ export const PointDetailSidebar: React.FC<PointDetailSidebarProps> = ({
                   {isRepositioning ? 'Clique no mapa...' : 'Reposicionar'}
                 </button>
               </div>
-              <div className="grid grid-cols-2 gap-3">
-                <div>
+              <div className="grid grid-cols-2 max-[359px]:grid-cols-1 gap-3">
+                <div className="min-w-0">
                   <label
                     htmlFor="pt-lat"
                     className="block text-[11px] text-slate-500 mb-1"
@@ -636,10 +646,10 @@ export const PointDetailSidebar: React.FC<PointDetailSidebarProps> = ({
                     onChange={(e) =>
                       handleFieldChange('lat', parseFloat(e.target.value) || 0)
                     }
-                    className="w-full px-2.5 py-1.5 text-xs font-mono tabular-nums border border-slate-200 rounded-md focus:outline-none focus:border-slate-400"
+                    className="w-full px-2.5 py-2.5 text-base sm:py-1.5 sm:text-xs font-mono tabular-nums border border-slate-200 rounded-md focus:outline-none focus:border-slate-400"
                   />
                 </div>
-                <div>
+                <div className="min-w-0">
                   <label
                     htmlFor="pt-lon"
                     className="block text-[11px] text-slate-500 mb-1"
@@ -654,7 +664,7 @@ export const PointDetailSidebar: React.FC<PointDetailSidebarProps> = ({
                     onChange={(e) =>
                       handleFieldChange('lon', parseFloat(e.target.value) || 0)
                     }
-                    className="w-full px-2.5 py-1.5 text-xs font-mono tabular-nums border border-slate-200 rounded-md focus:outline-none focus:border-slate-400"
+                    className="w-full px-2.5 py-2.5 text-base sm:py-1.5 sm:text-xs font-mono tabular-nums border border-slate-200 rounded-md focus:outline-none focus:border-slate-400"
                   />
                 </div>
               </div>
@@ -671,7 +681,7 @@ export const PointDetailSidebar: React.FC<PointDetailSidebarProps> = ({
                   type="text"
                   value={point.address}
                   onChange={(e) => handleFieldChange('address', e.target.value)}
-                  className="w-full px-2.5 py-1.5 text-xs border border-slate-200 rounded-md focus:outline-none focus:border-slate-400"
+                  className="w-full px-2.5 py-2.5 text-base sm:py-1.5 sm:text-xs border border-slate-200 rounded-md focus:outline-none focus:border-slate-400"
                 />
               </div>
             </div>
@@ -688,7 +698,7 @@ export const PointDetailSidebar: React.FC<PointDetailSidebarProps> = ({
                 rows={3}
                 value={point.notes}
                 onChange={(e) => handleFieldChange('notes', e.target.value)}
-                className="w-full px-2.5 py-1.5 text-xs border border-slate-200 rounded-md focus:outline-none focus:border-slate-400"
+                className="w-full px-2.5 py-2.5 text-base sm:py-1.5 sm:text-xs border border-slate-200 rounded-md focus:outline-none focus:border-slate-400"
               />
             </div>
 
@@ -701,7 +711,7 @@ export const PointDetailSidebar: React.FC<PointDetailSidebarProps> = ({
                 <button
                   type="button"
                   onClick={handleAddCustomField}
-                  className="inline-flex items-center gap-1 text-xs font-medium text-sky-700 hover:text-sky-900 cursor-pointer"
+                  className="inline-flex items-center gap-1 min-h-11 px-1 -mx-1 text-xs font-medium text-sky-700 hover:text-sky-900 cursor-pointer"
                 >
                   <Plus className="w-3.5 h-3.5" />
                   Adicionar campo
@@ -716,7 +726,7 @@ export const PointDetailSidebar: React.FC<PointDetailSidebarProps> = ({
                     onChange={(e) =>
                       handleUpdateCustomField(cf.id, 'label', e.target.value)
                     }
-                    className="w-2/5 px-2 py-1 text-xs border border-slate-200 rounded focus:outline-none focus:border-slate-400"
+                    className="w-2/5 min-w-0 px-2 py-2.5 text-base sm:py-1 sm:text-xs border border-slate-200 rounded focus:outline-none focus:border-slate-400"
                   />
                   <input
                     type="text"
@@ -725,13 +735,13 @@ export const PointDetailSidebar: React.FC<PointDetailSidebarProps> = ({
                     onChange={(e) =>
                       handleUpdateCustomField(cf.id, 'value', e.target.value)
                     }
-                    className="flex-1 px-2 py-1 text-xs border border-slate-200 rounded focus:outline-none focus:border-slate-400"
+                    className="flex-1 min-w-0 px-2 py-2.5 text-base sm:py-1 sm:text-xs border border-slate-200 rounded focus:outline-none focus:border-slate-400"
                   />
                   <button
                     type="button"
                     onClick={() => handleRemoveCustomField(cf.id)}
                     title="Remover campo"
-                    className="p-1 text-slate-400 hover:text-rose-600 cursor-pointer"
+                    className="h-11 w-11 grid place-items-center text-slate-400 hover:text-rose-600 cursor-pointer"
                   >
                     <X className="w-3.5 h-3.5" />
                   </button>
@@ -745,7 +755,7 @@ export const PointDetailSidebar: React.FC<PointDetailSidebarProps> = ({
                 <button
                   type="button"
                   onClick={() => setConfirmDelete(true)}
-                  className="w-full inline-flex items-center justify-center gap-2 px-3 py-2 text-xs font-medium text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 rounded-md transition-colors cursor-pointer"
+                  className="w-full inline-flex items-center justify-center gap-2 min-h-11 px-3 py-2 text-xs font-medium text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 rounded-md transition-colors cursor-pointer"
                 >
                   <Trash2 className="w-3.5 h-3.5" />
                   Excluir este ponto
@@ -759,14 +769,14 @@ export const PointDetailSidebar: React.FC<PointDetailSidebarProps> = ({
                     <button
                       type="button"
                       onClick={() => onDeletePoint(point.id)}
-                      className="flex-1 px-3 py-1.5 text-xs font-medium text-white bg-rose-600 hover:bg-rose-700 rounded cursor-pointer"
+                      className="flex-1 min-h-11 px-3 py-1.5 text-xs font-medium text-white bg-rose-600 hover:bg-rose-700 rounded cursor-pointer"
                     >
                       Sim, excluir
                     </button>
                     <button
                       type="button"
                       onClick={() => setConfirmDelete(false)}
-                      className="flex-1 px-3 py-1.5 text-xs font-medium text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 rounded cursor-pointer"
+                      className="flex-1 min-h-11 px-3 py-1.5 text-xs font-medium text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 rounded cursor-pointer"
                     >
                       Cancelar
                     </button>

@@ -105,14 +105,15 @@ export const MapLayerSwitcher: React.FC<MapLayerSwitcherProps> = ({
             onClick={() => onChange(opt.id)}
             title={opt.description}
             aria-pressed={active}
-            className={`inline-flex items-center gap-1.5 px-2 py-1 rounded text-xs font-medium transition-colors whitespace-nowrap cursor-pointer ${
+            aria-label={opt.label}
+            className={`inline-flex items-center gap-1.5 h-11 sm:h-8 px-2.5 sm:px-2 rounded text-xs font-medium transition-colors whitespace-nowrap cursor-pointer ${
               active
                 ? 'bg-slate-900 text-white shadow-xs'
                 : 'text-slate-700 hover:bg-slate-100'
             }`}
           >
             <LayerMiniPreview id={opt.id} />
-            <span>{opt.label}</span>
+            <span className="hidden sm:inline">{opt.label}</span>
           </button>
         );
       })}

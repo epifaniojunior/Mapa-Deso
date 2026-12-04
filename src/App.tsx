@@ -352,20 +352,21 @@ export default function App() {
   };
 
   return (
-    <div className="h-screen w-screen flex flex-col bg-slate-50 text-slate-900 overflow-hidden">
+    <div className="h-dvh w-full flex flex-col bg-slate-50 text-slate-900 overflow-hidden pb-[env(safe-area-inset-bottom,0px)]">
       {/* Top Bar: Centered title with build version and Export action */}
-      <header className="h-14 shrink-0 bg-white border-b border-slate-200 px-6 grid grid-cols-[1fr_auto_1fr] items-center gap-4">
+      <header className="h-[calc(3rem_+_env(safe-area-inset-top,0px))] pt-[env(safe-area-inset-top,0px)] px-3 sm:px-6 sm:h-14 sm:pt-0 shrink-0 bg-white border-b border-slate-200 grid grid-cols-[1fr_auto_1fr] items-center gap-4">
         <div className="min-w-0" />
 
         <button
           type="button"
           onClick={handleBackToState}
-          className="text-base font-bold tracking-tight text-slate-900 whitespace-nowrap shrink-0 cursor-pointer hover:text-slate-700 transition-colors tabular-nums"
+          className="text-sm sm:text-base font-bold tracking-tight text-slate-900 truncate max-w-full min-w-0 cursor-pointer hover:text-slate-700 transition-colors tabular-nums"
         >
-          Mapa Hídrico de Sergipe · v{APP_VERSION}
+          Mapa Hídrico de Sergipe
+          <span className="hidden sm:inline"> · v{APP_VERSION}</span>
         </button>
 
-        <div className="flex justify-end shrink-0 relative" ref={backupMenuRef}>
+        <div className="flex justify-end shrink-0 relative min-w-0" ref={backupMenuRef}>
           <input
             ref={fileInputRef}
             type="file"
@@ -378,10 +379,11 @@ export default function App() {
             onClick={() => setBackupMenuOpen((prev) => !prev)}
             aria-expanded={backupMenuOpen}
             aria-haspopup="menu"
-            className="px-4 py-2 text-xs font-medium text-white bg-slate-900 rounded-md hover:bg-slate-800 transition-colors whitespace-nowrap shrink-0 inline-flex items-center gap-2 cursor-pointer"
+            aria-label="Backup de dados"
+            className="h-11 w-11 justify-center px-0 sm:h-auto sm:w-auto sm:px-4 sm:py-2 text-xs font-medium text-white bg-slate-900 rounded-md hover:bg-slate-800 transition-colors whitespace-nowrap shrink-0 inline-flex items-center gap-2 cursor-pointer"
           >
             <Archive className="w-3.5 h-3.5" />
-            <span>Backup</span>
+            <span className="hidden sm:inline">Backup</span>
             <ChevronDown
               className={`w-3.5 h-3.5 transition-transform ${
                 backupMenuOpen ? 'rotate-180' : ''
@@ -442,15 +444,18 @@ export default function App() {
                   )}
                 </span>
               </button>
+              <div className="mt-1 border-t border-slate-100 px-3 py-2 text-[11px] text-slate-400 sm:hidden">
+                Versão {APP_VERSION}
+              </div>
             </div>
           )}
         </div>
       </header>
 
       {/* Workspace Toolbar: Breadcrumb & View/Edit Mode Switch */}
-      <div className="shrink-0 bg-slate-50 border-b border-slate-200 px-6 py-2.5 flex flex-wrap items-center justify-between gap-4">
+      <div className="shrink-0 bg-slate-50 border-b border-slate-200 px-3 py-1 sm:px-6 sm:py-2.5 flex flex-wrap items-center justify-between gap-2 sm:gap-4 min-h-[52px]">
         {/* Contextual Breadcrumb */}
-        <div className="flex items-center gap-2 text-xs text-slate-600 min-w-0">
+        <div className="flex flex-1 items-center gap-2 text-xs text-slate-600 min-w-0 overflow-hidden">
           <button
             type="button"
             onClick={handleBackToState}
@@ -458,18 +463,19 @@ export default function App() {
               !selectedMunicipality ? 'font-semibold text-slate-900' : ''
             }`}
           >
-            Sergipe (75 municípios)
+            Sergipe
+            <span className="hidden sm:inline"> (75 municípios)</span>
           </button>
           {selectedMunicipality && (
             <>
               <ChevronRight className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-              <span className="font-semibold text-slate-900 truncate">
+              <span className="font-semibold text-slate-900 truncate min-w-0">
                 {selectedMunicipality.name}
               </span>
               {selectedPoint && (
                 <>
-                  <ChevronRight className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                  <span className="text-slate-700 truncate max-w-[220px]">
+                  <ChevronRight className="hidden sm:block w-3.5 h-3.5 text-slate-400 shrink-0" />
+                  <span className="hidden sm:inline-block text-slate-700 truncate max-w-[120px] sm:max-w-[220px]">
                     {selectedPoint.name}
                   </span>
                 </>
@@ -479,7 +485,7 @@ export default function App() {
         </div>
 
         {/* Mode Switch */}
-        <div className="flex items-center gap-3 flex-wrap">
+        <div className="flex items-center gap-3 flex-wrap shrink-0">
 
           {/* Segmented Control: Modo Visualização vs Modo Edição */}
           <div
@@ -490,33 +496,37 @@ export default function App() {
             <button
               type="button"
               onClick={() => handleModeChange('view')}
-              className={`inline-flex items-center gap-1.5 px-3 py-1 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+              aria-pressed={mode === 'view'}
+              aria-label="Modo Visualização"
+              className={`inline-flex items-center gap-1.5 h-11 px-2.5 sm:h-9 sm:px-3 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 mode === 'view'
                   ? 'bg-white text-slate-900 shadow-xs'
                   : 'text-slate-600 hover:text-slate-900'
               }`}
             >
               <Eye className="w-3.5 h-3.5" />
-              Modo Visualização
+              <span className="hidden sm:inline">Modo Visualização</span>
             </button>
             <button
               type="button"
               onClick={() => handleModeChange('edit')}
-              className={`inline-flex items-center gap-1.5 px-3 py-1 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+              aria-pressed={mode === 'edit'}
+              aria-label="Modo Edição"
+              className={`inline-flex items-center gap-1.5 h-11 px-2.5 sm:h-9 sm:px-3 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 mode === 'edit'
                   ? 'bg-white text-slate-900 shadow-xs'
                   : 'text-slate-600 hover:text-slate-900'
               }`}
             >
               <Pencil className="w-3.5 h-3.5" />
-              Modo Edição
+              <span className="hidden sm:inline">Modo Edição</span>
             </button>
           </div>
         </div>
       </div>
 
       {/* Main Content Area */}
-      <main className="flex-1 flex min-h-0 overflow-hidden relative">
+      <main className="flex-1 flex min-h-0 min-w-0 overflow-hidden relative">
         {!selectedMunicipality ? (
           <StateMapView
             municipalities={municipalities}
@@ -548,6 +558,7 @@ export default function App() {
             />
             {selectedPoint && (
               <PointDetailSidebar
+                key={selectedPoint.id}
                 point={selectedPoint}
                 municipalityName={selectedMunicipality.name}
                 mode={mode}
@@ -600,7 +611,7 @@ export default function App() {
               <div className="bg-slate-50 border border-slate-200 rounded-lg px-3.5 py-2.5 text-xs text-slate-700 space-y-1">
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-slate-500">Arquivo:</span>
-                  <span className="font-mono font-medium text-slate-900 truncate max-w-[240px]">
+                  <span className="font-mono font-medium text-slate-900 truncate max-w-[45%]">
                     {pendingImport.fileName}
                   </span>
                 </div>
@@ -616,14 +627,14 @@ export default function App() {
                 <button
                   type="button"
                   onClick={() => setPendingImport(null)}
-                  className="px-3.5 py-2 text-xs font-medium text-slate-700 bg-white border border-slate-200 rounded-md hover:bg-slate-50 transition-colors cursor-pointer"
+                  className="min-h-11 px-3.5 text-xs font-medium text-slate-700 bg-white border border-slate-200 rounded-md hover:bg-slate-50 transition-colors cursor-pointer"
                 >
                   Cancelar
                 </button>
                 <button
                   type="button"
                   onClick={handleConfirmImport}
-                  className="px-3.5 py-2 text-xs font-medium text-white bg-amber-600 rounded-md hover:bg-amber-700 transition-colors cursor-pointer"
+                  className="min-h-11 px-3.5 text-xs font-medium text-white bg-amber-600 rounded-md hover:bg-amber-700 transition-colors cursor-pointer"
                 >
                   Confirmar e reescrever
                 </button>
@@ -636,7 +647,7 @@ export default function App() {
         {toastMessage && (
           <div
             role="status"
-            className="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 bg-slate-900 text-white px-4 py-2 rounded-md text-xs font-medium shadow-lg flex items-center gap-2"
+            className="fixed top-[7rem] sm:top-auto sm:bottom-5 left-1/2 -translate-x-1/2 z-50 bg-slate-900 text-white px-3 sm:px-4 py-2 rounded-md text-xs font-medium shadow-lg flex items-center gap-2 max-w-[calc(100vw-2rem)] text-center"
           >
             <Check className="w-3.5 h-3.5 text-emerald-400" />
             <span>{toastMessage}</span>
@@ -645,7 +656,7 @@ export default function App() {
       </main>
 
       {/* Quiet Footer with Build Version */}
-      <footer className="h-7 shrink-0 bg-white border-t border-slate-200 px-6 flex items-center justify-between text-[11px] text-slate-500">
+      <footer className="h-7 shrink-0 bg-white border-t border-slate-200 px-6 hidden sm:flex items-center justify-between text-[11px] text-slate-500">
         <span>
           Levantamento Estadual de ETAs, UDs e Captações · Sergipe
         </span>

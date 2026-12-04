@@ -778,6 +778,8 @@ export const LeafletMunicipalityMap = forwardRef<
           const isSelected = pt.id === selectedPointId;
           const isHovered = pt.id === hoveredPointId;
           const iconSize = isSelected ? 30 : isHovered ? 27 : 24;
+          // 44x44 transparent hit box around the visible marker (touch target).
+          const hitSize = 44;
           const svgMarkup = renderToStaticMarkup(
             <StationMarkerIcon
               type={pt.type}
@@ -796,16 +798,16 @@ export const LeafletMunicipalityMap = forwardRef<
             .replace(/"/g, '&quot;');
           const labelHtml =
             isSelected || isHovered
-              ? `<div style="position:absolute;bottom:${iconSize + 4}px;left:50%;transform:translateX(-50%);white-space:nowrap;background:rgba(15,23,42,0.92);color:#ffffff;font-size:11px;font-weight:600;padding:2px 7px;border-radius:4px;box-shadow:0 2px 6px rgba(0,0,0,0.28);pointer-events:none;font-family:var(--font-sans);">${labelText}</div>`
+              ? `<div style="position:absolute;bottom:${hitSize / 2 + iconSize / 2 + 4}px;left:50%;transform:translateX(-50%);white-space:nowrap;background:rgba(15,23,42,0.92);color:#ffffff;font-size:11px;font-weight:600;padding:2px 7px;border-radius:4px;box-shadow:0 2px 6px rgba(0,0,0,0.28);pointer-events:none;font-family:var(--font-sans);">${labelText}</div>`
               : '';
 
           const icon = L.divIcon({
             className: '',
-            html: `<div style="position:relative;width:${iconSize}px;height:${iconSize}px;filter:drop-shadow(0 1px 2px rgba(15,23,42,0.4));cursor:${
+            html: `<div style="position:relative;width:${hitSize}px;height:${hitSize}px;cursor:${
               isDraggable ? 'grab' : 'pointer'
-            };">${labelHtml}${svgMarkup}</div>`,
-            iconSize: [iconSize, iconSize],
-            iconAnchor: [iconSize / 2, iconSize / 2],
+            };">${labelHtml}<div style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:${iconSize}px;height:${iconSize}px;filter:drop-shadow(0 1px 2px rgba(15,23,42,0.4));">${svgMarkup}</div></div>`,
+            iconSize: [hitSize, hitSize],
+            iconAnchor: [hitSize / 2, hitSize / 2],
           });
 
           const marker = L.marker(displayLatLng, {

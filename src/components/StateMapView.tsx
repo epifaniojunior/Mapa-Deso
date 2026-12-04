@@ -47,7 +47,16 @@ export const StateMapView: React.FC<StateMapViewProps> = ({
   const tooltipRef = useRef<HTMLDivElement | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [activeFilter, setActiveFilter] = useState<PointType | null>(null);
-  const [legendExpanded, setLegendExpanded] = useState(true);
+  const [legendExpanded, setLegendExpanded] = useState(() =>
+    typeof window === 'undefined'
+      ? true
+      : window.matchMedia('(min-width: 768px)').matches
+  );
+  const [canHover, setCanHover] = useState(() =>
+    typeof window === 'undefined'
+      ? true
+      : window.matchMedia('(hover: hover) and (pointer: fine)').matches
+  );
   const [hoveredMunId, setHoveredMunId] = useState<string | null>(null);
   const [mousePos, setMousePos] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
   const [zoom, setZoom] = useState(1);
@@ -135,6 +144,16 @@ export const StateMapView: React.FC<StateMapViewProps> = ({
   useEffect(() => {
     setHoveredMunId(null);
   }, [mapLayer]);
+
+  // Hover tooltips only make sense for mouse/trackpad pointers. Touch devices
+  // can leave the tooltip stuck after a tap, so gate rendering on capability.
+  useEffect(() => {
+    const query = window.matchMedia('(hover: hover) and (pointer: fine)');
+    const update = () => setCanHover(query.matches);
+    update();
+    query.addEventListener('change', update);
+    return () => query.removeEventListener('change', update);
+  }, []);
 
   // Measure the tooltip so clamping uses its real size instead of hardcoded values.
   useLayoutEffect(() => {
@@ -231,9 +250,9 @@ export const StateMapView: React.FC<StateMapViewProps> = ({
   }
 
   return (
-    <div className="flex flex-1 min-h-0 flex-col lg:flex-row bg-slate-50">
+    <div className="flex flex-1 min-h-0 min-w-0 flex-col lg:flex-row bg-slate-50">
       {/* Left Sidebar: Municipality Search & Directory */}
-      <aside className="w-full lg:w-[320px] shrink-0 bg-white border-b lg:border-b-0 lg:border-r border-slate-200 flex flex-col min-h-0">
+      <aside className="w-full lg:w-[300px] xl:w-[320px] shrink-0 bg-white border-b lg:border-b-0 lg:border-r border-slate-200 flex flex-col min-h-0 max-h-[38dvh] overflow-y-auto overscroll-contain lg:max-h-none lg:overflow-visible">
         <div className="p-4 border-b border-slate-200">
           <div className="flex items-center justify-between mb-2.5">
             <h2 className="text-xs font-semibold text-slate-900">
@@ -254,12 +273,12 @@ export const StateMapView: React.FC<StateMapViewProps> = ({
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Buscar município..."
-              className="w-full pl-9 pr-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-md text-slate-900 placeholder:text-slate-400 focus:outline-none focus:bg-white focus:border-slate-400"
+              className="w-full pl-9 pr-3 py-2.5 text-base sm:text-sm bg-slate-50 border border-slate-200 rounded-md text-slate-900 placeholder:text-slate-400 focus:outline-none focus:bg-white focus:border-slate-400"
             />
           </div>
         </div>
 
-        <div className="flex-1 overflow-y-auto divide-y divide-slate-100">
+        <div className="lg:flex-1 lg:overflow-y-auto divide-y divide-slate-100">
           {filteredMunicipalities.length === 0 ? (
             <div className="p-6 text-center text-xs text-slate-500">
               Nenhum município encontrado para este filtro.
@@ -286,7 +305,7 @@ export const StateMapView: React.FC<StateMapViewProps> = ({
                   onClick={() => onSelectMunicipality(mun.id)}
                   onMouseEnter={() => setHoveredMunId(mun.id)}
                   onMouseLeave={() => setHoveredMunId(null)}
-                  className={`w-full px-5 py-2.5 flex items-center justify-between gap-3 text-left transition-colors cursor-pointer ${
+                  className={`w-full px-5 py-2.5 min-h-12 active:bg-slate-100 flex items-center justify-between gap-3 text-left transition-colors cursor-pointer ${
                     isHovered ? 'bg-sky-50/70' : 'hover:bg-slate-50'
                   }`}
                 >
@@ -313,7 +332,7 @@ export const StateMapView: React.FC<StateMapViewProps> = ({
       {/* Main State Map Viewport */}
       <div
         ref={stageRef}
-        className={`flex-1 relative overflow-hidden bg-white select-none ${
+        className={`flex-1 min-w-0 relative overflow-hidden bg-white select-none ${
           mapLayer === 'clean' && zoom > 1
             ? isPanning
               ? 'cursor-grabbing'
@@ -329,10 +348,10 @@ export const StateMapView: React.FC<StateMapViewProps> = ({
           setHoveredMunId(null);
         }}
       >
-        {/* Top-Left Stage Stack: Title + Legenda do Levantamento */}
-        <div className="absolute top-4 left-4 z-10 flex flex-col gap-2.5 max-w-[310px] pointer-events-none">
+        {/* Top-Left Stage Stack: Title + Legenda (bottom sheet on phones) */}
+        <div className="absolute z-10 left-3 bottom-3 sm:top-4 sm:bottom-auto sm:left-4 flex flex-col gap-2.5 max-w-[calc(100%_-_1.5rem)] sm:max-w-[310px] max-h-[40dvh] overflow-y-auto overscroll-contain sm:max-h-none sm:overflow-visible pointer-events-none">
           {/* Title Box */}
-          <div className="bg-white/95 backdrop-blur-xs border border-slate-200 rounded-md px-3.5 py-2 shadow-xs">
+          <div className="hidden sm:block bg-white/95 backdrop-blur-xs border border-slate-200 rounded-md px-3.5 py-2 shadow-xs">
             <h1 className="text-sm font-semibold text-slate-900">
               Estado de Sergipe — Visão Geral
             </h1>
@@ -364,7 +383,7 @@ export const StateMapView: React.FC<StateMapViewProps> = ({
                   type="button"
                   onClick={() => setLegendExpanded((prev) => !prev)}
                   title={legendExpanded ? 'Recolher legenda' : 'Expandir legenda'}
-                  className="p-0.5 text-slate-400 hover:text-slate-700 rounded cursor-pointer"
+                  className="h-11 w-11 -m-2 grid place-items-center text-slate-400 hover:text-slate-700 rounded cursor-pointer"
                 >
                   {legendExpanded ? (
                     <ChevronUp className="w-3.5 h-3.5" />
@@ -386,7 +405,7 @@ export const StateMapView: React.FC<StateMapViewProps> = ({
                         key={type}
                         type="button"
                         onClick={() => setActiveFilter(isSelected ? null : type)}
-                        className={`w-full flex items-center justify-between gap-2 px-2 py-1.5 rounded-md text-left text-xs transition-colors cursor-pointer ${
+                        className={`w-full flex items-center justify-between gap-2 px-2 py-2.5 min-h-11 active:bg-slate-100 rounded-md text-left text-xs transition-colors cursor-pointer ${
                           isSelected
                             ? 'bg-slate-100 text-slate-900 font-medium ring-1 ring-slate-300'
                             : 'text-slate-700 hover:bg-slate-50'
@@ -414,7 +433,7 @@ export const StateMapView: React.FC<StateMapViewProps> = ({
               type="button"
               onClick={handleZoomIn}
               title="Aproximar"
-              className="p-2 text-slate-700 hover:bg-slate-100 rounded transition-colors cursor-pointer"
+              className="h-11 w-11 sm:h-9 sm:w-9 grid place-items-center text-slate-700 hover:bg-slate-100 rounded transition-colors cursor-pointer"
             >
               <ZoomIn className="w-4 h-4" />
             </button>
@@ -422,7 +441,7 @@ export const StateMapView: React.FC<StateMapViewProps> = ({
               type="button"
               onClick={handleZoomOut}
               title="Afastar"
-              className="p-2 text-slate-700 hover:bg-slate-100 rounded transition-colors cursor-pointer"
+              className="h-11 w-11 sm:h-9 sm:w-9 grid place-items-center text-slate-700 hover:bg-slate-100 rounded transition-colors cursor-pointer"
             >
               <ZoomOut className="w-4 h-4" />
             </button>
@@ -430,7 +449,7 @@ export const StateMapView: React.FC<StateMapViewProps> = ({
               type="button"
               onClick={resetView}
               title="Ajustar mapa à tela"
-              className="p-2 text-slate-700 hover:bg-slate-100 rounded transition-colors cursor-pointer"
+              className="h-11 w-11 sm:h-9 sm:w-9 grid place-items-center text-slate-700 hover:bg-slate-100 rounded transition-colors cursor-pointer"
             >
               <RotateCcw className="w-4 h-4" />
             </button>
@@ -537,8 +556,8 @@ export const StateMapView: React.FC<StateMapViewProps> = ({
           />
         )}
 
-        {/* Floating Hover Tooltip */}
-        {hoveredMun && !isPanning && (
+        {/* Floating Hover Tooltip (pointer devices only) */}
+        {hoveredMun && !isPanning && canHover && (
           <div
             ref={tooltipRef}
             className="pointer-events-none absolute z-20 bg-slate-900 text-white rounded-md px-3.5 py-2.5 shadow-lg"
