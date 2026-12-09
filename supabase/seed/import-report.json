@@ -1,0 +1,1161 @@
+{
+  "generated_at": "2026-12-04T13:59:32Z",
+  "source_files": {
+    "captacoes": "data/source/captacoes-rev2.csv",
+    "unidades_tratamento": "data/source/unidades-tratamento-rev2.csv",
+    "app_dataset": "src/data/sergipeData.json"
+  },
+  "counts": {
+    "total": 416,
+    "by_source_table": {
+      "captacoes": 266,
+      "unidades_tratamento": 150
+    },
+    "by_type": {
+      "CAPTACAO_SUBTERRANEA": 206,
+      "CAPTACAO_SUPERFICIAL": 60,
+      "ETA": 65,
+      "UD": 85
+    },
+    "by_status": {
+      "Em Operação": 416
+    },
+    "official_id_matches": 149,
+    "ut_without_app_match": 1,
+    "captacoes_flow_nonempty": 9,
+    "ut_flow_nonempty": 2,
+    "ut_capacity_nonempty": 14,
+    "captacoes_granted_flow_nonempty": 0,
+    "captacoes_granted_volume_nonempty": 0,
+    "blank_municipality_source": 22,
+    "unmapped_municipality_source": 1,
+    "missing_municipality_db": 20,
+    "missing_coordinates_source": 17,
+    "missing_coordinates_db": 15,
+    "municipality_inferred": 3,
+    "coordinate_fallbacks": 2,
+    "rev2_points": 396,
+    "rev2_excluded": 20,
+    "app_municipalities_without_points": 19
+  },
+  "municipalities": {
+    "app_total": 75,
+    "with_points": 56,
+    "without_points": 19,
+    "without_points_list": [
+      {
+        "id": "2801405",
+        "name": "Carira"
+      },
+      {
+        "id": "2801504",
+        "name": "Carmópolis"
+      },
+      {
+        "id": "2801900",
+        "name": "Cumbe"
+      },
+      {
+        "id": "2802205",
+        "name": "Feira Nova"
+      },
+      {
+        "id": "2802304",
+        "name": "Frei Paulo"
+      },
+      {
+        "id": "2802601",
+        "name": "Graccho Cardoso"
+      },
+      {
+        "id": "2803005",
+        "name": "Itabaianinha"
+      },
+      {
+        "id": "2803104",
+        "name": "Itabi"
+      },
+      {
+        "id": "2803708",
+        "name": "Macambira"
+      },
+      {
+        "id": "2804201",
+        "name": "Monte Alegre de Sergipe"
+      },
+      {
+        "id": "2804458",
+        "name": "Nossa Senhora Aparecida"
+      },
+      {
+        "id": "2804508",
+        "name": "Nossa Senhora da Glória"
+      },
+      {
+        "id": "2804706",
+        "name": "Nossa Senhora de Lourdes"
+      },
+      {
+        "id": "2805000",
+        "name": "Pedra Mole"
+      },
+      {
+        "id": "2805208",
+        "name": "Pinhão"
+      },
+      {
+        "id": "2805802",
+        "name": "Riachão do Dantas"
+      },
+      {
+        "id": "2807105",
+        "name": "Simão Dias"
+      },
+      {
+        "id": "2807303",
+        "name": "Telha"
+      },
+      {
+        "id": "2807501",
+        "name": "Tomar do Geru"
+      }
+    ]
+  },
+  "missing_municipality_source": [
+    {
+      "source_table": "captacoes",
+      "source_id": "2037",
+      "name": "Ladeira do Tanquinho PTP 1",
+      "has_coordinates": false
+    },
+    {
+      "source_table": "captacoes",
+      "source_id": "2039",
+      "name": "Rainha dos Anjos PTP1",
+      "has_coordinates": false
+    },
+    {
+      "source_table": "captacoes",
+      "source_id": "2040",
+      "name": "Catu Grande PTP1P",
+      "has_coordinates": false
+    },
+    {
+      "source_table": "captacoes",
+      "source_id": "2041",
+      "name": "Santa Luzia do Itanhy - PTP2",
+      "has_coordinates": false
+    },
+    {
+      "source_table": "captacoes",
+      "source_id": "2042",
+      "name": "Ribeirópolis - PTP13",
+      "has_coordinates": false
+    },
+    {
+      "source_table": "captacoes",
+      "source_id": "2043",
+      "name": "Rosário do Catete - PTP2",
+      "has_coordinates": false
+    },
+    {
+      "source_table": "captacoes",
+      "source_id": "2044",
+      "name": "Rosário do Catete - PTP3",
+      "has_coordinates": false
+    },
+    {
+      "source_table": "captacoes",
+      "source_id": "2045",
+      "name": "Santa Rosa de Lima PTP4",
+      "has_coordinates": false
+    },
+    {
+      "source_table": "captacoes",
+      "source_id": "2046",
+      "name": "Pov. Areias - PTP2",
+      "has_coordinates": false
+    },
+    {
+      "source_table": "captacoes",
+      "source_id": "2047",
+      "name": "Pov. Areias - PTP1",
+      "has_coordinates": false
+    },
+    {
+      "source_table": "captacoes",
+      "source_id": "2048",
+      "name": "Pov. Urubu Grande - PTP3A",
+      "has_coordinates": false
+    },
+    {
+      "source_table": "captacoes",
+      "source_id": "270",
+      "name": "Rainha dos Anjos - PTP02",
+      "has_coordinates": true
+    },
+    {
+      "source_table": "captacoes",
+      "source_id": "2050",
+      "name": "Ribeirópolis - PTP18",
+      "has_coordinates": false
+    },
+    {
+      "source_table": "captacoes",
+      "source_id": "2049",
+      "name": "Ribeirópolis - PTP19",
+      "has_coordinates": false
+    },
+    {
+      "source_table": "captacoes",
+      "source_id": "108",
+      "name": "Pov. Capim Duro - PTP2A",
+      "has_coordinates": true
+    },
+    {
+      "source_table": "captacoes",
+      "source_id": "106",
+      "name": "Poço 1: Poço Verde",
+      "has_coordinates": true
+    },
+    {
+      "source_table": "captacoes",
+      "source_id": "107",
+      "name": "Pov. Capim Duro - PTP3",
+      "has_coordinates": true
+    },
+    {
+      "source_table": "captacoes",
+      "source_id": "116",
+      "name": "Pov. Catu Grande - PTP2A",
+      "has_coordinates": true
+    },
+    {
+      "source_table": "unidades_tratamento",
+      "source_id": "173",
+      "name": "UD Jureminha",
+      "has_coordinates": true
+    },
+    {
+      "source_table": "unidades_tratamento",
+      "source_id": "48",
+      "name": "UD Rainha dos Anjos",
+      "has_coordinates": true
+    },
+    {
+      "source_table": "unidades_tratamento",
+      "source_id": "177",
+      "name": "UD Poço 02 (17 de Março)",
+      "has_coordinates": false
+    },
+    {
+      "source_table": "unidades_tratamento",
+      "source_id": "167",
+      "name": "UD Espinheiro",
+      "has_coordinates": true
+    }
+  ],
+  "unmapped_municipality_source": [
+    {
+      "source_table": "captacoes",
+      "source_id": "2021",
+      "name": "Catu Grande - PTP1 (Frade)",
+      "municipio": "Itapicuru",
+      "reason": "municipality name is not in src/data/sergipeData.json"
+    }
+  ],
+  "missing_coordinates_source": [
+    {
+      "source_table": "captacoes",
+      "source_id": "2037",
+      "name": "Ladeira do Tanquinho PTP 1",
+      "official_id": null,
+      "has_app_match": false,
+      "reason": "CSV row has no usable coordinates",
+      "resolved_by_fallback": false
+    },
+    {
+      "source_table": "captacoes",
+      "source_id": "2039",
+      "name": "Rainha dos Anjos PTP1",
+      "official_id": null,
+      "has_app_match": false,
+      "reason": "CSV row has no usable coordinates",
+      "resolved_by_fallback": false
+    },
+    {
+      "source_table": "captacoes",
+      "source_id": "2040",
+      "name": "Catu Grande PTP1P",
+      "official_id": null,
+      "has_app_match": false,
+      "reason": "CSV row has no usable coordinates",
+      "resolved_by_fallback": false
+    },
+    {
+      "source_table": "captacoes",
+      "source_id": "2041",
+      "name": "Santa Luzia do Itanhy - PTP2",
+      "official_id": null,
+      "has_app_match": false,
+      "reason": "CSV row has no usable coordinates",
+      "resolved_by_fallback": false
+    },
+    {
+      "source_table": "captacoes",
+      "source_id": "2042",
+      "name": "Ribeirópolis - PTP13",
+      "official_id": null,
+      "has_app_match": false,
+      "reason": "CSV row has no usable coordinates",
+      "resolved_by_fallback": false
+    },
+    {
+      "source_table": "captacoes",
+      "source_id": "2043",
+      "name": "Rosário do Catete - PTP2",
+      "official_id": null,
+      "has_app_match": false,
+      "reason": "CSV row has no usable coordinates",
+      "resolved_by_fallback": false
+    },
+    {
+      "source_table": "captacoes",
+      "source_id": "2044",
+      "name": "Rosário do Catete - PTP3",
+      "official_id": null,
+      "has_app_match": false,
+      "reason": "CSV row has no usable coordinates",
+      "resolved_by_fallback": false
+    },
+    {
+      "source_table": "captacoes",
+      "source_id": "2045",
+      "name": "Santa Rosa de Lima PTP4",
+      "official_id": null,
+      "has_app_match": false,
+      "reason": "CSV row has no usable coordinates",
+      "resolved_by_fallback": false
+    },
+    {
+      "source_table": "captacoes",
+      "source_id": "2046",
+      "name": "Pov. Areias - PTP2",
+      "official_id": null,
+      "has_app_match": false,
+      "reason": "CSV row has no usable coordinates",
+      "resolved_by_fallback": false
+    },
+    {
+      "source_table": "captacoes",
+      "source_id": "2021",
+      "name": "Catu Grande - PTP1 (Frade)",
+      "official_id": null,
+      "has_app_match": false,
+      "reason": "CSV row has no usable coordinates",
+      "resolved_by_fallback": false
+    },
+    {
+      "source_table": "captacoes",
+      "source_id": "2047",
+      "name": "Pov. Areias - PTP1",
+      "official_id": null,
+      "has_app_match": false,
+      "reason": "CSV row has no usable coordinates",
+      "resolved_by_fallback": false
+    },
+    {
+      "source_table": "captacoes",
+      "source_id": "2048",
+      "name": "Pov. Urubu Grande - PTP3A",
+      "official_id": null,
+      "has_app_match": false,
+      "reason": "CSV row has no usable coordinates",
+      "resolved_by_fallback": false
+    },
+    {
+      "source_table": "captacoes",
+      "source_id": "2050",
+      "name": "Ribeirópolis - PTP18",
+      "official_id": null,
+      "has_app_match": false,
+      "reason": "CSV row has no usable coordinates",
+      "resolved_by_fallback": false
+    },
+    {
+      "source_table": "captacoes",
+      "source_id": "2049",
+      "name": "Ribeirópolis - PTP19",
+      "official_id": null,
+      "has_app_match": false,
+      "reason": "CSV row has no usable coordinates",
+      "resolved_by_fallback": false
+    },
+    {
+      "source_table": "unidades_tratamento",
+      "source_id": "173",
+      "name": "UD Jureminha",
+      "official_id": "173",
+      "has_app_match": true,
+      "reason": "CSV row has no usable coordinates",
+      "resolved_by_fallback": true,
+      "app_point_id": "2805505-UD-ID173"
+    },
+    {
+      "source_table": "unidades_tratamento",
+      "source_id": "177",
+      "name": "UD Poço 02 (17 de Março)",
+      "official_id": "177",
+      "has_app_match": false,
+      "reason": "CSV row has no usable coordinates",
+      "resolved_by_fallback": false,
+      "app_point_id": null
+    },
+    {
+      "source_table": "unidades_tratamento",
+      "source_id": "167",
+      "name": "UD Espinheiro",
+      "official_id": "167",
+      "has_app_match": true,
+      "reason": "CSV row has no usable coordinates",
+      "resolved_by_fallback": true,
+      "app_point_id": "2803401-UD-ID167"
+    }
+  ],
+  "inferred_municipality": [
+    {
+      "source_table": "unidades_tratamento",
+      "source_id": "173",
+      "name": "UD Jureminha",
+      "municipality_id": "2805505",
+      "municipality_name": "Poço Verde",
+      "method": "app_point_official_id"
+    },
+    {
+      "source_table": "unidades_tratamento",
+      "source_id": "48",
+      "name": "UD Rainha dos Anjos",
+      "municipality_id": "2807402",
+      "municipality_name": "Tobias Barreto",
+      "method": "app_point_official_id"
+    },
+    {
+      "source_table": "unidades_tratamento",
+      "source_id": "167",
+      "name": "UD Espinheiro",
+      "municipality_id": "2803401",
+      "municipality_name": "Japoatã",
+      "method": "app_point_official_id"
+    }
+  ],
+  "pip_failures": [
+    {
+      "source_table": "captacoes",
+      "source_id": "270",
+      "name": "Rainha dos Anjos - PTP02",
+      "longitude": -38.1563716839712,
+      "latitude": -11.0098005348091,
+      "reason": "point is outside every municipality polygon",
+      "nearest_municipality_id": "2807402",
+      "nearest_municipality_name": "Tobias Barreto",
+      "nearest_distance_degrees": 0.012662,
+      "nearest_distance_km_approx": 1.41
+    },
+    {
+      "source_table": "captacoes",
+      "source_id": "108",
+      "name": "Pov. Capim Duro - PTP2A",
+      "longitude": -38.2210849386453,
+      "latitude": -10.678097279738,
+      "reason": "point is outside every municipality polygon",
+      "nearest_municipality_id": "2805505",
+      "nearest_municipality_name": "Poço Verde",
+      "nearest_distance_degrees": 0.035987,
+      "nearest_distance_km_approx": 4.01
+    },
+    {
+      "source_table": "captacoes",
+      "source_id": "106",
+      "name": "Poço 1: Poço Verde",
+      "longitude": -38.2038337295505,
+      "latitude": -10.6977155718585,
+      "reason": "point is outside every municipality polygon",
+      "nearest_municipality_id": "2805505",
+      "nearest_municipality_name": "Poço Verde",
+      "nearest_distance_degrees": 0.012815,
+      "nearest_distance_km_approx": 1.43
+    },
+    {
+      "source_table": "captacoes",
+      "source_id": "107",
+      "name": "Pov. Capim Duro - PTP3",
+      "longitude": -38.2183422892057,
+      "latitude": -10.681174500218,
+      "reason": "point is outside every municipality polygon",
+      "nearest_municipality_id": "2805505",
+      "nearest_municipality_name": "Poço Verde",
+      "nearest_distance_degrees": 0.032189,
+      "nearest_distance_km_approx": 3.58
+    },
+    {
+      "source_table": "captacoes",
+      "source_id": "116",
+      "name": "Pov. Catu Grande - PTP2A",
+      "longitude": -38.1529740358643,
+      "latitude": -11.2495029442872,
+      "reason": "point is outside every municipality polygon",
+      "nearest_municipality_id": "2807402",
+      "nearest_municipality_name": "Tobias Barreto",
+      "nearest_distance_degrees": 0.123142,
+      "nearest_distance_km_approx": 13.71
+    }
+  ],
+  "coordinate_fallbacks": [
+    {
+      "source_table": "unidades_tratamento",
+      "source_id": "173",
+      "name": "UD Jureminha",
+      "official_id": "173",
+      "app_point_id": "2805505-UD-ID173",
+      "fallback": "longitude/latitude/estex/nortey from the app point",
+      "note": "The app point coordinates are the app's existing values; they may be approximate. The CSV row had no coordinates."
+    },
+    {
+      "source_table": "unidades_tratamento",
+      "source_id": "167",
+      "name": "UD Espinheiro",
+      "official_id": "167",
+      "app_point_id": "2803401-UD-ID167",
+      "fallback": "longitude/latitude/estex/nortey from the app point",
+      "note": "The app point coordinates are the app's existing values; they may be approximate. The CSV row had no coordinates."
+    }
+  ],
+  "missing_municipality_db": [
+    {
+      "source_table": "captacoes",
+      "source_id": "2037",
+      "name": "Ladeira do Tanquinho PTP 1",
+      "has_coordinates": false,
+      "reason": "CSV municipality is blank and could not be inferred"
+    },
+    {
+      "source_table": "captacoes",
+      "source_id": "2039",
+      "name": "Rainha dos Anjos PTP1",
+      "has_coordinates": false,
+      "reason": "CSV municipality is blank and could not be inferred"
+    },
+    {
+      "source_table": "captacoes",
+      "source_id": "2040",
+      "name": "Catu Grande PTP1P",
+      "has_coordinates": false,
+      "reason": "CSV municipality is blank and could not be inferred"
+    },
+    {
+      "source_table": "captacoes",
+      "source_id": "2041",
+      "name": "Santa Luzia do Itanhy - PTP2",
+      "has_coordinates": false,
+      "reason": "CSV municipality is blank and could not be inferred"
+    },
+    {
+      "source_table": "captacoes",
+      "source_id": "2042",
+      "name": "Ribeirópolis - PTP13",
+      "has_coordinates": false,
+      "reason": "CSV municipality is blank and could not be inferred"
+    },
+    {
+      "source_table": "captacoes",
+      "source_id": "2043",
+      "name": "Rosário do Catete - PTP2",
+      "has_coordinates": false,
+      "reason": "CSV municipality is blank and could not be inferred"
+    },
+    {
+      "source_table": "captacoes",
+      "source_id": "2044",
+      "name": "Rosário do Catete - PTP3",
+      "has_coordinates": false,
+      "reason": "CSV municipality is blank and could not be inferred"
+    },
+    {
+      "source_table": "captacoes",
+      "source_id": "2045",
+      "name": "Santa Rosa de Lima PTP4",
+      "has_coordinates": false,
+      "reason": "CSV municipality is blank and could not be inferred"
+    },
+    {
+      "source_table": "captacoes",
+      "source_id": "2046",
+      "name": "Pov. Areias - PTP2",
+      "has_coordinates": false,
+      "reason": "CSV municipality is blank and could not be inferred"
+    },
+    {
+      "source_table": "captacoes",
+      "source_id": "2021",
+      "name": "Catu Grande - PTP1 (Frade)",
+      "has_coordinates": false,
+      "reason": "CSV municipality name is not in the app dataset"
+    },
+    {
+      "source_table": "captacoes",
+      "source_id": "2047",
+      "name": "Pov. Areias - PTP1",
+      "has_coordinates": false,
+      "reason": "CSV municipality is blank and could not be inferred"
+    },
+    {
+      "source_table": "captacoes",
+      "source_id": "2048",
+      "name": "Pov. Urubu Grande - PTP3A",
+      "has_coordinates": false,
+      "reason": "CSV municipality is blank and could not be inferred"
+    },
+    {
+      "source_table": "captacoes",
+      "source_id": "270",
+      "name": "Rainha dos Anjos - PTP02",
+      "has_coordinates": true,
+      "reason": "CSV municipality is blank and could not be inferred"
+    },
+    {
+      "source_table": "captacoes",
+      "source_id": "2050",
+      "name": "Ribeirópolis - PTP18",
+      "has_coordinates": false,
+      "reason": "CSV municipality is blank and could not be inferred"
+    },
+    {
+      "source_table": "captacoes",
+      "source_id": "2049",
+      "name": "Ribeirópolis - PTP19",
+      "has_coordinates": false,
+      "reason": "CSV municipality is blank and could not be inferred"
+    },
+    {
+      "source_table": "captacoes",
+      "source_id": "108",
+      "name": "Pov. Capim Duro - PTP2A",
+      "has_coordinates": true,
+      "reason": "CSV municipality is blank and could not be inferred"
+    },
+    {
+      "source_table": "captacoes",
+      "source_id": "106",
+      "name": "Poço 1: Poço Verde",
+      "has_coordinates": true,
+      "reason": "CSV municipality is blank and could not be inferred"
+    },
+    {
+      "source_table": "captacoes",
+      "source_id": "107",
+      "name": "Pov. Capim Duro - PTP3",
+      "has_coordinates": true,
+      "reason": "CSV municipality is blank and could not be inferred"
+    },
+    {
+      "source_table": "captacoes",
+      "source_id": "116",
+      "name": "Pov. Catu Grande - PTP2A",
+      "has_coordinates": true,
+      "reason": "CSV municipality is blank and could not be inferred"
+    },
+    {
+      "source_table": "unidades_tratamento",
+      "source_id": "177",
+      "name": "UD Poço 02 (17 de Março)",
+      "has_coordinates": false,
+      "reason": "CSV municipality is blank and could not be inferred"
+    }
+  ],
+  "missing_coordinates_db": [
+    {
+      "source_table": "captacoes",
+      "source_id": "2037",
+      "name": "Ladeira do Tanquinho PTP 1",
+      "municipality_id": null,
+      "reason": "no coordinates in the CSV and no usable fallback"
+    },
+    {
+      "source_table": "captacoes",
+      "source_id": "2039",
+      "name": "Rainha dos Anjos PTP1",
+      "municipality_id": null,
+      "reason": "no coordinates in the CSV and no usable fallback"
+    },
+    {
+      "source_table": "captacoes",
+      "source_id": "2040",
+      "name": "Catu Grande PTP1P",
+      "municipality_id": null,
+      "reason": "no coordinates in the CSV and no usable fallback"
+    },
+    {
+      "source_table": "captacoes",
+      "source_id": "2041",
+      "name": "Santa Luzia do Itanhy - PTP2",
+      "municipality_id": null,
+      "reason": "no coordinates in the CSV and no usable fallback"
+    },
+    {
+      "source_table": "captacoes",
+      "source_id": "2042",
+      "name": "Ribeirópolis - PTP13",
+      "municipality_id": null,
+      "reason": "no coordinates in the CSV and no usable fallback"
+    },
+    {
+      "source_table": "captacoes",
+      "source_id": "2043",
+      "name": "Rosário do Catete - PTP2",
+      "municipality_id": null,
+      "reason": "no coordinates in the CSV and no usable fallback"
+    },
+    {
+      "source_table": "captacoes",
+      "source_id": "2044",
+      "name": "Rosário do Catete - PTP3",
+      "municipality_id": null,
+      "reason": "no coordinates in the CSV and no usable fallback"
+    },
+    {
+      "source_table": "captacoes",
+      "source_id": "2045",
+      "name": "Santa Rosa de Lima PTP4",
+      "municipality_id": null,
+      "reason": "no coordinates in the CSV and no usable fallback"
+    },
+    {
+      "source_table": "captacoes",
+      "source_id": "2046",
+      "name": "Pov. Areias - PTP2",
+      "municipality_id": null,
+      "reason": "no coordinates in the CSV and no usable fallback"
+    },
+    {
+      "source_table": "captacoes",
+      "source_id": "2021",
+      "name": "Catu Grande - PTP1 (Frade)",
+      "municipality_id": null,
+      "reason": "no coordinates in the CSV and no usable fallback"
+    },
+    {
+      "source_table": "captacoes",
+      "source_id": "2047",
+      "name": "Pov. Areias - PTP1",
+      "municipality_id": null,
+      "reason": "no coordinates in the CSV and no usable fallback"
+    },
+    {
+      "source_table": "captacoes",
+      "source_id": "2048",
+      "name": "Pov. Urubu Grande - PTP3A",
+      "municipality_id": null,
+      "reason": "no coordinates in the CSV and no usable fallback"
+    },
+    {
+      "source_table": "captacoes",
+      "source_id": "2050",
+      "name": "Ribeirópolis - PTP18",
+      "municipality_id": null,
+      "reason": "no coordinates in the CSV and no usable fallback"
+    },
+    {
+      "source_table": "captacoes",
+      "source_id": "2049",
+      "name": "Ribeirópolis - PTP19",
+      "municipality_id": null,
+      "reason": "no coordinates in the CSV and no usable fallback"
+    },
+    {
+      "source_table": "unidades_tratamento",
+      "source_id": "177",
+      "name": "UD Poço 02 (17 de Março)",
+      "municipality_id": null,
+      "reason": "no coordinates in the CSV and no usable fallback"
+    }
+  ],
+  "excluded_from_app": [
+    {
+      "source_table": "captacoes",
+      "source_id": "2037",
+      "name": "Ladeira do Tanquinho PTP 1",
+      "id": "cap:2037",
+      "reasons": [
+        "missing_coordinates",
+        "missing_municipality"
+      ]
+    },
+    {
+      "source_table": "captacoes",
+      "source_id": "2039",
+      "name": "Rainha dos Anjos PTP1",
+      "id": "cap:2039",
+      "reasons": [
+        "missing_coordinates",
+        "missing_municipality"
+      ]
+    },
+    {
+      "source_table": "captacoes",
+      "source_id": "2040",
+      "name": "Catu Grande PTP1P",
+      "id": "cap:2040",
+      "reasons": [
+        "missing_coordinates",
+        "missing_municipality"
+      ]
+    },
+    {
+      "source_table": "captacoes",
+      "source_id": "2041",
+      "name": "Santa Luzia do Itanhy - PTP2",
+      "id": "cap:2041",
+      "reasons": [
+        "missing_coordinates",
+        "missing_municipality"
+      ]
+    },
+    {
+      "source_table": "captacoes",
+      "source_id": "2042",
+      "name": "Ribeirópolis - PTP13",
+      "id": "cap:2042",
+      "reasons": [
+        "missing_coordinates",
+        "missing_municipality"
+      ]
+    },
+    {
+      "source_table": "captacoes",
+      "source_id": "2043",
+      "name": "Rosário do Catete - PTP2",
+      "id": "cap:2043",
+      "reasons": [
+        "missing_coordinates",
+        "missing_municipality"
+      ]
+    },
+    {
+      "source_table": "captacoes",
+      "source_id": "2044",
+      "name": "Rosário do Catete - PTP3",
+      "id": "cap:2044",
+      "reasons": [
+        "missing_coordinates",
+        "missing_municipality"
+      ]
+    },
+    {
+      "source_table": "captacoes",
+      "source_id": "2045",
+      "name": "Santa Rosa de Lima PTP4",
+      "id": "cap:2045",
+      "reasons": [
+        "missing_coordinates",
+        "missing_municipality"
+      ]
+    },
+    {
+      "source_table": "captacoes",
+      "source_id": "2046",
+      "name": "Pov. Areias - PTP2",
+      "id": "cap:2046",
+      "reasons": [
+        "missing_coordinates",
+        "missing_municipality"
+      ]
+    },
+    {
+      "source_table": "captacoes",
+      "source_id": "2021",
+      "name": "Catu Grande - PTP1 (Frade)",
+      "id": "cap:2021",
+      "reasons": [
+        "missing_coordinates",
+        "missing_municipality"
+      ]
+    },
+    {
+      "source_table": "captacoes",
+      "source_id": "2047",
+      "name": "Pov. Areias - PTP1",
+      "id": "cap:2047",
+      "reasons": [
+        "missing_coordinates",
+        "missing_municipality"
+      ]
+    },
+    {
+      "source_table": "captacoes",
+      "source_id": "2048",
+      "name": "Pov. Urubu Grande - PTP3A",
+      "id": "cap:2048",
+      "reasons": [
+        "missing_coordinates",
+        "missing_municipality"
+      ]
+    },
+    {
+      "source_table": "captacoes",
+      "source_id": "270",
+      "name": "Rainha dos Anjos - PTP02",
+      "id": "cap:270",
+      "reasons": [
+        "missing_municipality"
+      ]
+    },
+    {
+      "source_table": "captacoes",
+      "source_id": "2050",
+      "name": "Ribeirópolis - PTP18",
+      "id": "cap:2050",
+      "reasons": [
+        "missing_coordinates",
+        "missing_municipality"
+      ]
+    },
+    {
+      "source_table": "captacoes",
+      "source_id": "2049",
+      "name": "Ribeirópolis - PTP19",
+      "id": "cap:2049",
+      "reasons": [
+        "missing_coordinates",
+        "missing_municipality"
+      ]
+    },
+    {
+      "source_table": "captacoes",
+      "source_id": "108",
+      "name": "Pov. Capim Duro - PTP2A",
+      "id": "cap:108",
+      "reasons": [
+        "missing_municipality"
+      ]
+    },
+    {
+      "source_table": "captacoes",
+      "source_id": "106",
+      "name": "Poço 1: Poço Verde",
+      "id": "cap:106",
+      "reasons": [
+        "missing_municipality"
+      ]
+    },
+    {
+      "source_table": "captacoes",
+      "source_id": "107",
+      "name": "Pov. Capim Duro - PTP3",
+      "id": "cap:107",
+      "reasons": [
+        "missing_municipality"
+      ]
+    },
+    {
+      "source_table": "captacoes",
+      "source_id": "116",
+      "name": "Pov. Catu Grande - PTP2A",
+      "id": "cap:116",
+      "reasons": [
+        "missing_municipality"
+      ]
+    },
+    {
+      "source_table": "unidades_tratamento",
+      "source_id": "177",
+      "name": "UD Poço 02 (17 de Março)",
+      "id": "ut:177",
+      "reasons": [
+        "missing_coordinates",
+        "missing_municipality"
+      ]
+    }
+  ],
+  "ut_without_app_match": [
+    {
+      "source_id": "177",
+      "name": "UD Poço 02 (17 de Março)",
+      "type": "UD",
+      "id": "ut:177",
+      "code": "SE-SM-UD-177"
+    }
+  ],
+  "duplicates": {
+    "names": [
+      {
+        "key": [
+          "unidades_tratamento",
+          "eta caninde do sao francisco"
+        ],
+        "count": 2,
+        "ids": [
+          "2801207-ETA-ID38",
+          "2801207-ETA-ID41"
+        ],
+        "names": [
+          "ETA Canindé do São Francisco",
+          "ETA Canindé do São Francisco"
+        ]
+      }
+    ],
+    "coordinates": [
+      {
+        "key": [
+          "captacoes",
+          -36.858124,
+          -10.737588
+        ],
+        "count": 2,
+        "ids": [
+          "cap:142",
+          "cap:1484"
+        ],
+        "names": [
+          "Pirambu - PTP03",
+          "Pirambu - PTP01"
+        ]
+      },
+      {
+        "key": [
+          "captacoes",
+          -37.362457,
+          -10.629176
+        ],
+        "count": 2,
+        "ids": [
+          "cap:38",
+          "cap:1461"
+        ],
+        "names": [
+          "Pov. Candeias - PTP01a",
+          "Pov. Candeias - PTP02A"
+        ]
+      },
+      {
+        "key": [
+          "captacoes",
+          -37.383624,
+          -10.554718
+        ],
+        "count": 4,
+        "ids": [
+          "cap:225",
+          "cap:1464",
+          "cap:1467",
+          "cap:1466"
+        ],
+        "names": [
+          "Moita Bonita - PTP14 (2015)",
+          "Moita Bonita PT10",
+          "Pov. Serra do Machado PTP22",
+          "Moita Bonita PTP11"
+        ]
+      },
+      {
+        "key": [
+          "unidades_tratamento",
+          -37.304351,
+          -10.657509
+        ],
+        "count": 2,
+        "ids": [
+          "2803906-ETA-ID171",
+          "2803906-ETA-ID164"
+        ],
+        "names": [
+          "ETA Malhador - Nova",
+          "ETA Malhador - Antiga"
+        ]
+      },
+      {
+        "key": [
+          "unidades_tratamento",
+          -37.284901,
+          -9.907063
+        ],
+        "count": 2,
+        "ids": [
+          "2805604-ETA-ID137",
+          "2805604-ETA-ID169"
+        ],
+        "names": [
+          "ETA Semiárido 1",
+          "ETA Semiárido 2"
+        ]
+      },
+      {
+        "key": [
+          "unidades_tratamento",
+          -37.690029,
+          -10.796126
+        ],
+        "count": 2,
+        "ids": [
+          "2803500-UD-ID172",
+          "2803500-UD-ID3"
+        ],
+        "names": [
+          "UD Mariquita - P2",
+          "UD Mariquita"
+        ]
+      },
+      {
+        "key": [
+          "unidades_tratamento",
+          -37.5513,
+          -10.898478
+        ],
+        "count": 3,
+        "ids": [
+          "2803500-UD-ID174",
+          "2803500-UD-ID175",
+          "2803500-UD-ID176"
+        ],
+        "names": [
+          "UD Brasília Poço 3",
+          "UD Brasília Poço 1",
+          "UD Brasília Poço 2A"
+        ]
+      },
+      {
+        "key": [
+          "unidades_tratamento",
+          -37.607142,
+          -9.725205
+        ],
+        "count": 2,
+        "ids": [
+          "2805406-ETA-ID54",
+          "2805406-ETA-ID168"
+        ],
+        "names": [
+          "ETA Curralinho",
+          "ETA Curralinho Nova"
+        ]
+      }
+    ],
+    "codes": [],
+    "ids": []
+  },
+  "warnings": [
+    "19 app municipalities have no CSV water points: Carira, Carmópolis, Cumbe, Feira Nova, Frei Paulo, Graccho Cardoso, Itabaianinha, Itabi, Macambira, Monte Alegre de Sergipe, Nossa Senhora Aparecida, Nossa Senhora da Glória, Nossa Senhora de Lourdes, Pedra Mole, Pinhão, Riachão do Dantas, Simão Dias, Telha, Tomar do Geru.",
+    "5 point(s) have coordinates but fall outside every municipality polygon; their municipality_id was left null instead of guessed.",
+    "Unmatched UT row(s): 177 (kept with a generated id/code).",
+    "UT 177 (UD Poço 02 - 17 de Março) has no municipality, no coordinates and no matching app point; it needs manual geocoding before it can appear on the map.",
+    "Captação 2021 is in Itapicuru, which is not one of the 75 app municipalities; municipality_id was left null.",
+    "Rows with dt_desativacao but status Ativo/ativo: captacoes:243 (Pov. Curralinho - PTP01), unidades_tratamento:44 (UD Poxim). Status was kept as the source says 'Ativo'.",
+    "1 duplicate name group(s) found; names are not unique in the source CSVs.",
+    "8 duplicate coordinate group(s) found; these may be legitimately co-located units or source coordinate reuse.",
+    "No duplicate generated ids or codes were found.",
+    "Unmapped CSV municipality name(s): Itapicuru.",
+    "Captações with blank classe_uop_cod (type still derived from subclasse_uop_cod): 2050, 2049.",
+    "26 UT rows have a blank tipo_de_tratamento; the app default for the point type was used.",
+    "The captações CSV has no aquifero values; the app default 'Aquífero Subterrâneo' is used for subterranean intakes without a manancial value.",
+    "The captações CSV has no q_outorgada_m3h or vol_outorgado_m3ano values; the granted-flow/volume columns are null."
+  ]
+}
