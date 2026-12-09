@@ -87,6 +87,9 @@ export function parseM3h(value: string): number | null {
         : cleaned.replace(/,/g, '');
   } else if (lastComma >= 0) {
     normalized = cleaned.replace(',', '.');
+  } else if (lastDot >= 0 && /^\d{1,3}(?:\.\d{3})+$/.test(cleaned)) {
+    // "1.260" and "1.234.567" are pt-BR thousands, not decimals.
+    normalized = cleaned.replace(/\./g, '');
   }
 
   const parsed = Number(normalized);
