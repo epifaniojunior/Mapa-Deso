@@ -210,12 +210,8 @@ export default function App() {
         const remote = await fetchRemoteDataset();
         if (cancelled) return;
         setPoints(remote.points);
-        if (Object.keys(remote.municipalityNotes).length > 0) {
-          setMunicipalityNotes((prev) => ({
-            ...prev,
-            ...remote.municipalityNotes,
-          }));
-        }
+        // Supabase is the source of truth: also drop notes cleared remotely.
+        setMunicipalityNotes(remote.municipalityNotes);
         setDataSource('supabase');
         if (remote.skipped > 0) {
           showToast(
