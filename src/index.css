@@ -17,8 +17,25 @@
     -webkit-font-smoothing: antialiased;
   }
 
+  html,
+  body {
+    overscroll-behavior: none;
+  }
+
+  html {
+    text-size-adjust: 100%;
+    -webkit-text-size-adjust: 100%;
+  }
+
   h1, h2, h3, h4, .font-display {
     font-family: var(--font-display);
+  }
+}
+
+/* Keep iOS from zooming the viewport when a form control receives focus. */
+@media (max-width: 767px) {
+  input:not([type='checkbox']):not([type='radio']), select, textarea {
+    font-size: 16px !important;
   }
 }
 

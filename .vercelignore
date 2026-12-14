@@ -1,0 +1,10 @@
+.env*
+!.env.example
+node_modules
+dist
+.git
+data/source
+supabase
+scripts
+src/data/sergipeData.rev2.json
+*.log

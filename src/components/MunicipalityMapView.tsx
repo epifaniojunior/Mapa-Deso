@@ -67,7 +67,12 @@ export const MunicipalityMapView: React.FC<MunicipalityMapViewProps> = ({
   const leafletRef = useRef<LeafletMapHandle | null>(null);
 
   const [pointSearch, setPointSearch] = useState('');
-  const [legendExpanded, setLegendExpanded] = useState(true);
+  const [directoryOpen, setDirectoryOpen] = useState(false);
+  const [legendExpanded, setLegendExpanded] = useState(() =>
+    typeof window === 'undefined'
+      ? true
+      : window.matchMedia('(min-width: 768px)').matches
+  );
   const [visibleTypes, setVisibleTypes] = useState<Record<PointType, boolean>>({
     ETA: true,
     UD: true,
@@ -95,6 +100,7 @@ export const MunicipalityMapView: React.FC<MunicipalityMapViewProps> = ({
     });
     setShowSede(true);
     setPointSearch('');
+    setHoveredPointId(null);
     setZoom(1);
     setPan({ x: 0, y: 0 });
   }, [municipality.id]);
@@ -359,142 +365,163 @@ export const MunicipalityMapView: React.FC<MunicipalityMapViewProps> = ({
   }, [projection]);
 
   return (
-    <div className="flex flex-1 min-h-0 flex-col lg:flex-row bg-slate-50">
+    <div className="flex flex-1 min-h-0 min-w-0 flex-col lg:flex-row bg-slate-50">
       {/* Left Sidebar: Standardized directory & point actions */}
-      <aside className="w-full lg:w-[320px] shrink-0 bg-white border-b lg:border-b-0 lg:border-r border-slate-200 flex flex-col min-h-0">
-        <div className="p-4 border-b border-slate-200">
+      <aside className={`w-full lg:w-[300px] xl:w-[320px] shrink-0 bg-white border-b lg:border-b-0 lg:border-r border-slate-200 ${selectedPointId ? 'hidden lg:flex' : 'flex'} flex-col min-h-0 max-h-[42dvh] overflow-y-auto overscroll-contain lg:max-h-none lg:overflow-visible`}>
           <button
             type="button"
             onClick={onBackToState}
-            className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-600 hover:text-slate-900 mb-2.5 cursor-pointer"
+            className="lg:hidden inline-flex items-center gap-1.5 min-h-11 mx-2 px-2 text-xs font-medium text-slate-600 hover:text-slate-900  cursor-pointer"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
             Voltar ao mapa de Sergipe
           </button>
+        <button
+          type="button"
+          aria-expanded={directoryOpen}
+          aria-controls="map-directory"
+          onClick={() => setDirectoryOpen((open) => !open)}
+          className="lg:hidden flex min-h-11 shrink-0 items-center gap-2 px-4 text-sm font-semibold text-slate-900"
+        >
+          <span className="truncate">Pontos em {municipality.name}</span>
+          <span className="ml-auto text-xs font-mono text-slate-500">{filteredSidebarPoints.length}</span>
+          <ChevronDown aria-hidden="true" className={`size-4 shrink-0 ${directoryOpen ? 'rotate-180' : ''}`} />
+        </button>
+        <div id="map-directory" className={`${directoryOpen ? 'flex' : 'hidden'} lg:flex flex-col min-h-0 lg:flex-1 overflow-y-auto`}>
+          <div className="p-4 border-b border-slate-200">
+            <button
+              type="button"
+              onClick={onBackToState}
+              className="hidden lg:inline-flex items-center gap-1.5 min-h-11 -mx-2 px-2 text-xs font-medium text-slate-600 hover:text-slate-900 mb-2.5 cursor-pointer"
+            >
+              <ArrowLeft className="w-3.5 h-3.5" />
+              Voltar ao mapa de Sergipe
+            </button>
 
-          <div className="flex items-center justify-between mb-2.5">
-            <h2 className="text-xs font-semibold text-slate-900">
-              Pontos em {municipality.name}
-            </h2>
-            <span className="font-mono text-xs text-slate-500 tabular-nums">
-              {filteredSidebarPoints.length}
-            </span>
-          </div>
-
-          <label htmlFor="point-search" className="sr-only">
-            Buscar ponto no município
-          </label>
-          <div className="relative">
-            <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-            <input
-              id="point-search"
-              type="text"
-              value={pointSearch}
-              onChange={(e) => setPointSearch(e.target.value)}
-              placeholder="Buscar nome, ID, código ou status..."
-              className="w-full pl-9 pr-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-md text-slate-900 placeholder:text-slate-400 focus:outline-none focus:bg-white focus:border-slate-400"
-            />
-          </div>
-        </div>
-
-        {/* Add Point Controls (Edit Mode only) */}
-        {mode === 'edit' && (
-          <div className="p-4 border-b border-slate-200 bg-amber-50/40">
-            <div className="text-xs font-semibold text-slate-900 mb-2 flex items-center gap-1.5">
-              <Plus className="w-3.5 h-3.5 text-amber-700" />
-              Adicionar novo ponto no mapa
+            <div className="hidden lg:flex items-center justify-between mb-2.5">
+              <h2 className="text-xs font-semibold text-slate-900">
+                Pontos em {municipality.name}
+              </h2>
+              <span className="font-mono text-xs text-slate-500 tabular-nums">
+                {filteredSidebarPoints.length}
+              </span>
             </div>
-            <div className="grid grid-cols-2 gap-1.5">
-              {POINT_TYPE_ORDER.map((type) => {
-                const isActive = addingType === type;
-                return (
-                  <button
-                    key={type}
-                    type="button"
-                    onClick={() => setAddingType(isActive ? null : type)}
-                    className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-xs font-medium border transition-colors cursor-pointer ${
-                      isActive
-                        ? 'bg-slate-900 text-white border-slate-900'
-                        : 'bg-white text-slate-700 border-slate-200 hover:border-slate-300'
-                    }`}
-                  >
-                    <StationMarkerIcon type={type} size={15} />
-                    <span className="truncate">
-                      {type === 'ETA'
-                        ? 'ETA'
-                        : type === 'UD'
-                        ? 'UD'
-                        : type === 'CAPTACAO_SUPERFICIAL'
-                        ? 'Cap. Sup.'
-                        : 'Poço'}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-            {addingType && (
-              <p className="mt-2 text-[11px] text-amber-900 leading-snug">
-                Clique no local desejado dentro do mapa de {municipality.name} para posicionar o novo ponto.
-              </p>
-            )}
-          </div>
-        )}
 
-        {/* List of Points in this Municipality */}
-        <div className="flex-1 overflow-y-auto divide-y divide-slate-100">
-          {filteredSidebarPoints.length === 0 ? (
-            <div className="p-6 text-center">
-              <p className="text-xs text-slate-500 leading-relaxed">
-                Nenhuma unidade local encontrada para os filtros atuais.
-              </p>
-              {mode === 'edit' && (
-                <p className="text-xs text-amber-700 mt-2">
-                  Use os botões acima para adicionar um novo ponto no mapa.
+            <label htmlFor="point-search" className="sr-only">
+              Buscar ponto no município
+            </label>
+            <div className="relative">
+              <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <input
+                id="point-search"
+                type="text"
+                value={pointSearch}
+                onChange={(e) => setPointSearch(e.target.value)}
+                placeholder="Buscar nome, ID, código ou status..."
+                className="w-full pl-9 pr-3 py-2.5 text-base sm:text-sm bg-slate-50 border border-slate-200 rounded-md text-slate-900 placeholder:text-slate-400 focus:outline-none focus:bg-white focus:border-slate-400"
+              />
+            </div>
+          </div>
+
+          {/* Add Point Controls (Edit Mode only) */}
+          {mode === 'edit' && (
+            <div className="p-4 border-b border-slate-200 bg-amber-50/40">
+              <div className="text-xs font-semibold text-slate-900 mb-2 flex items-center gap-1.5">
+                <Plus className="w-3.5 h-3.5 text-amber-700" />
+                Adicionar novo ponto no mapa
+              </div>
+              <div className="grid grid-cols-2 gap-1.5">
+                {POINT_TYPE_ORDER.map((type) => {
+                  const isActive = addingType === type;
+                  return (
+                    <button
+                      key={type}
+                      type="button"
+                      onClick={() => setAddingType(isActive ? null : type)}
+                      className={`flex items-center gap-1.5 min-h-11 px-2.5 py-1.5 rounded-md text-xs font-medium border transition-colors cursor-pointer ${
+                        isActive
+                          ? 'bg-slate-900 text-white border-slate-900'
+                          : 'bg-white text-slate-700 border-slate-200 hover:border-slate-300'
+                      }`}
+                    >
+                      <StationMarkerIcon type={type} size={15} />
+                      <span className="truncate">
+                        {type === 'ETA'
+                          ? 'ETA'
+                          : type === 'UD'
+                          ? 'UD'
+                          : type === 'CAPTACAO_SUPERFICIAL'
+                          ? 'Cap. Sup.'
+                          : 'Poço'}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+              {addingType && (
+                <p className="mt-2 text-[11px] text-amber-900 leading-snug">
+                  Clique no local desejado dentro do mapa de {municipality.name} para posicionar o novo ponto.
                 </p>
               )}
             </div>
-          ) : (
-            filteredSidebarPoints.map((pt) => {
-              const isSelected = pt.id === selectedPointId;
-              return (
-                <button
-                  key={pt.id}
-                  type="button"
-                  onClick={() => onSelectPoint(pt.id)}
-                  onMouseEnter={() => setHoveredPointId(pt.id)}
-                  onMouseLeave={() => setHoveredPointId(null)}
-                  className={`w-full px-5 py-2.5 flex items-center gap-3 text-left transition-colors cursor-pointer ${
-                    isSelected
-                      ? 'bg-sky-50 text-slate-900'
-                      : 'hover:bg-slate-50 text-slate-700'
-                  }`}
-                >
-                  <StationMarkerIcon
-                    type={pt.type}
-                    size={20}
-                    selected={isSelected}
-                    className="shrink-0"
-                  />
-                  <div className="min-w-0 flex-1">
-                    <div className="text-xs font-semibold text-slate-900 truncate">
-                      {pt.name}
-                    </div>
-                    <div className="text-[11px] text-slate-500 truncate tabular-nums">
-                      {pt.officialId ? `ID ${pt.officialId} · ` : ''}
-                      {pt.status}
-                      {pt.flowRate ? ` · ${pt.flowRate}` : ''}
-                    </div>
-                  </div>
-                </button>
-              );
-            })
           )}
+
+          {/* List of Points in this Municipality */}
+          <div className="lg:flex-1 lg:overflow-y-auto divide-y divide-slate-100">
+            {filteredSidebarPoints.length === 0 ? (
+              <div className="p-6 text-center">
+                <p className="text-xs text-slate-500 leading-relaxed">
+                  Nenhuma unidade local encontrada para os filtros atuais.
+                </p>
+                {mode === 'edit' && (
+                  <p className="text-xs text-amber-700 mt-2">
+                    Use os botões acima para adicionar um novo ponto no mapa.
+                  </p>
+                )}
+              </div>
+            ) : (
+              filteredSidebarPoints.map((pt) => {
+                const isSelected = pt.id === selectedPointId;
+                return (
+                  <button
+                    key={pt.id}
+                    type="button"
+                    onClick={() => onSelectPoint(pt.id)}
+                    onMouseEnter={() => setHoveredPointId(pt.id)}
+                    onMouseLeave={() => setHoveredPointId(null)}
+                    className={`w-full px-5 py-2.5 min-h-12 active:bg-slate-100 flex items-center gap-3 text-left transition-colors cursor-pointer ${
+                      isSelected
+                        ? 'bg-sky-50 text-slate-900'
+                        : 'hover:bg-slate-50 text-slate-700'
+                    }`}
+                  >
+                    <StationMarkerIcon
+                      type={pt.type}
+                      size={20}
+                      selected={isSelected}
+                      className="shrink-0"
+                    />
+                    <div className="min-w-0 flex-1">
+                      <div className="text-xs font-semibold text-slate-900 truncate">
+                        {pt.name}
+                      </div>
+                      <div className="text-[11px] text-slate-500 truncate tabular-nums">
+                        {pt.officialId ? `ID ${pt.officialId} · ` : ''}
+                        {pt.status}
+                        {pt.flowRate ? ` · ${pt.flowRate}` : ''}
+                      </div>
+                    </div>
+                  </button>
+                );
+              })
+            )}
+          </div>
         </div>
       </aside>
 
       {/* Isolated Municipality Map Viewport */}
       <div
-        className={`flex-1 relative overflow-hidden bg-white select-none ${
+        className={`flex-1 min-w-0 relative overflow-hidden bg-white select-none ${
           mapLayer === 'clean'
             ? addingType || repositioningPointId
               ? 'cursor-crosshair'
@@ -509,10 +536,10 @@ export const MunicipalityMapView: React.FC<MunicipalityMapViewProps> = ({
         onMouseUp={handleContainerMouseUp}
         onMouseLeave={handleContainerMouseUp}
       >
-        {/* Top-Left Stage Stack: Municipality Title + Summary/Legend (Standardized with State View) */}
-        <div className="absolute top-4 left-4 z-10 flex flex-col gap-2.5 max-w-[310px] pointer-events-none">
+        {/* Stage Stack: Title + Layers (bottom sheet on phones) */}
+        <div className="absolute z-20 left-3 bottom-3 sm:top-4 sm:bottom-auto sm:left-4 flex flex-col gap-2.5 max-w-[calc(100%_-_1.5rem)] sm:max-w-[310px] max-h-[45dvh] overflow-y-auto overscroll-contain sm:max-h-none sm:overflow-visible pointer-events-none">
           {/* Municipality Title Card */}
-          <div className="bg-white/95 backdrop-blur-xs border border-slate-200 rounded-md px-3.5 py-2 shadow-xs">
+          <div className="hidden sm:block bg-white/95 backdrop-blur-xs border border-slate-200 rounded-md px-3.5 py-2 shadow-xs">
             <h1 className="text-sm font-semibold text-slate-900 leading-snug">
               {municipality.name}
             </h1>
@@ -540,9 +567,10 @@ export const MunicipalityMapView: React.FC<MunicipalityMapViewProps> = ({
                 </span>
                 <button
                   type="button"
+                  aria-expanded={legendExpanded}
                   onClick={() => setLegendExpanded((prev) => !prev)}
                   title={legendExpanded ? 'Recolher resumo' : 'Expandir resumo'}
-                  className="p-0.5 text-slate-400 hover:text-slate-700 rounded cursor-pointer"
+                  className="h-11 w-11 -m-2 grid place-items-center text-slate-400 hover:text-slate-700 rounded cursor-pointer"
                 >
                   {legendExpanded ? (
                     <ChevronUp className="w-3.5 h-3.5" />
@@ -559,7 +587,7 @@ export const MunicipalityMapView: React.FC<MunicipalityMapViewProps> = ({
                   <button
                     type="button"
                     onClick={showAllLayers}
-                    className={`px-2.5 py-1 text-[11px] font-medium rounded border transition-colors whitespace-nowrap cursor-pointer ${
+                    className={`px-2.5 min-h-11 text-[11px] font-medium rounded border transition-colors whitespace-nowrap cursor-pointer ${
                       allVisible
                         ? 'bg-slate-900 text-white border-slate-900'
                         : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
@@ -570,7 +598,7 @@ export const MunicipalityMapView: React.FC<MunicipalityMapViewProps> = ({
                   <button
                     type="button"
                     onClick={hideAllLayers}
-                    className={`px-2.5 py-1 text-[11px] font-medium rounded border transition-colors whitespace-nowrap cursor-pointer ${
+                    className={`px-2.5 min-h-11 text-[11px] font-medium rounded border transition-colors whitespace-nowrap cursor-pointer ${
                       allHidden
                         ? 'bg-slate-900 text-white border-slate-900'
                         : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
@@ -589,7 +617,7 @@ export const MunicipalityMapView: React.FC<MunicipalityMapViewProps> = ({
                         key={type}
                         type="button"
                         onClick={() => toggleType(type)}
-                        className={`w-full flex items-center justify-between gap-2 px-2 py-1.5 rounded-md text-xs transition-colors cursor-pointer ${
+                        className={`w-full flex items-center justify-between gap-2 px-2 py-2.5 min-h-11 active:bg-slate-50 rounded-md text-xs transition-colors cursor-pointer ${
                           active
                             ? 'text-slate-800 hover:bg-slate-50'
                             : 'text-slate-400 bg-slate-50/50'
@@ -616,7 +644,7 @@ export const MunicipalityMapView: React.FC<MunicipalityMapViewProps> = ({
                   <button
                     type="button"
                     onClick={() => setShowSede((s) => !s)}
-                    className={`w-full flex items-center justify-between gap-2 px-2 py-1.5 rounded-md text-xs transition-colors cursor-pointer ${
+                    className={`w-full flex items-center justify-between gap-2 px-2 py-2.5 min-h-11 active:bg-slate-50 rounded-md text-xs transition-colors cursor-pointer ${
                       showSede ? 'text-slate-800 hover:bg-slate-50' : 'text-slate-400'
                     }`}
                   >
@@ -652,7 +680,7 @@ export const MunicipalityMapView: React.FC<MunicipalityMapViewProps> = ({
                           onUpdateMunicipalityNotes(municipality.id, e.target.value)
                         }
                         placeholder="Ex.: Abastecido pela Adutora do Agreste / sistemas locais..."
-                        className="w-full px-2.5 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-md text-slate-900 placeholder:text-slate-400 focus:outline-none focus:bg-white focus:border-slate-400"
+                        className="w-full px-2.5 py-2.5 text-base sm:py-1.5 sm:text-xs bg-slate-50 border border-slate-200 rounded-md text-slate-900 placeholder:text-slate-400 focus:outline-none focus:bg-white focus:border-slate-400"
                       />
                     ) : (
                       <p className="text-xs text-slate-600 leading-relaxed">
@@ -685,7 +713,7 @@ export const MunicipalityMapView: React.FC<MunicipalityMapViewProps> = ({
               type="button"
               onClick={handleZoomIn}
               title="Aproximar"
-              className="p-2 text-slate-700 hover:bg-slate-100 rounded transition-colors cursor-pointer"
+              className="h-11 w-11 sm:h-9 sm:w-9 grid place-items-center text-slate-700 hover:bg-slate-100 rounded transition-colors cursor-pointer"
             >
               <ZoomIn className="w-4 h-4" />
             </button>
@@ -693,7 +721,7 @@ export const MunicipalityMapView: React.FC<MunicipalityMapViewProps> = ({
               type="button"
               onClick={handleZoomOut}
               title="Afastar"
-              className="p-2 text-slate-700 hover:bg-slate-100 rounded transition-colors cursor-pointer"
+              className="h-11 w-11 sm:h-9 sm:w-9 grid place-items-center text-slate-700 hover:bg-slate-100 rounded transition-colors cursor-pointer"
             >
               <ZoomOut className="w-4 h-4" />
             </button>
@@ -701,7 +729,7 @@ export const MunicipalityMapView: React.FC<MunicipalityMapViewProps> = ({
               type="button"
               onClick={resetZoom}
               title="Centralizar município"
-              className="p-2 text-slate-700 hover:bg-slate-100 rounded transition-colors cursor-pointer"
+              className="h-11 w-11 sm:h-9 sm:w-9 grid place-items-center text-slate-700 hover:bg-slate-100 rounded transition-colors cursor-pointer"
             >
               <RotateCcw className="w-4 h-4" />
             </button>
@@ -827,7 +855,7 @@ export const MunicipalityMapView: React.FC<MunicipalityMapViewProps> = ({
                     onSelectPoint(pt.id);
                   }}
                 >
-                  <circle r={16 / zoom} fill="transparent" />
+                  <circle r={22 / zoom} fill="transparent" />
 
                   <g transform={`translate(${-iconSize / 2}, ${-iconSize / 2})`}>
                     <StationMarkerIcon
@@ -883,23 +911,27 @@ export const MunicipalityMapView: React.FC<MunicipalityMapViewProps> = ({
         )}
 
         {/* Bottom Coordinate Bar */}
-        <div className="pointer-events-none absolute bottom-4 left-4 z-10 bg-white/95 border border-slate-200 rounded-md px-3 py-1.5 text-[11px] font-mono text-slate-600 tabular-nums shadow-xs flex items-center gap-3">
+        <div className="pointer-events-none absolute bottom-[4.75rem] left-3 right-3 sm:bottom-4 sm:right-auto z-10 bg-white/95 border border-slate-200 rounded-md px-3 py-1.5 text-[11px] font-mono text-slate-600 tabular-nums shadow-xs flex items-center gap-3 truncate">
           {activeCoordPoint ? (
-            <span className="flex items-center gap-1 text-slate-800">
-              <MapPin className="w-3 h-3 text-slate-500" />
-              {activeCoordPoint.officialId
-                ? `ID ${activeCoordPoint.officialId}: `
-                : `${activeCoordPoint.name}: `}
-              {activeCoordPoint.lat.toFixed(6)}, {activeCoordPoint.lon.toFixed(6)}
+            <span className="hidden sm:flex items-center gap-1 text-slate-800 truncate">
+              <MapPin className="w-3 h-3 text-slate-500 shrink-0" />
+              <span className="truncate">
+                {activeCoordPoint.officialId
+                  ? `ID ${activeCoordPoint.officialId}: `
+                  : `${activeCoordPoint.name}: `}
+                {activeCoordPoint.lat.toFixed(6)}, {activeCoordPoint.lon.toFixed(6)}
+              </span>
             </span>
           ) : (
-            <span className="flex items-center gap-1">
-              <MapPin className="w-3 h-3 text-slate-400" />
-              Sede: {formatCoord(municipality.sede[1], 'lat')},{' '}
-              {formatCoord(municipality.sede[0], 'lon')}
+            <span className="hidden sm:flex items-center gap-1 truncate">
+              <MapPin className="w-3 h-3 text-slate-400 shrink-0" />
+              <span className="truncate">
+                Sede: {formatCoord(municipality.sede[1], 'lat')},{' '}
+                {formatCoord(municipality.sede[0], 'lon')}
+              </span>
             </span>
           )}
-          <span className="text-slate-300">|</span>
+          <span className="hidden sm:inline text-slate-300">|</span>
           <span>
             Zoom:{' '}
             {mapLayer === 'clean'
