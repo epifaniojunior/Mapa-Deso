@@ -47,6 +47,7 @@ export const StateMapView: React.FC<StateMapViewProps> = ({
   const tooltipRef = useRef<HTMLDivElement | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [activeFilter, setActiveFilter] = useState<PointType | null>(null);
+  const [directoryOpen, setDirectoryOpen] = useState(false);
   const [legendExpanded, setLegendExpanded] = useState(() =>
     typeof window === 'undefined'
       ? true
@@ -253,79 +254,92 @@ export const StateMapView: React.FC<StateMapViewProps> = ({
     <div className="flex flex-1 min-h-0 min-w-0 flex-col lg:flex-row bg-slate-50">
       {/* Left Sidebar: Municipality Search & Directory */}
       <aside className="w-full lg:w-[300px] xl:w-[320px] shrink-0 bg-white border-b lg:border-b-0 lg:border-r border-slate-200 flex flex-col min-h-0 max-h-[38dvh] overflow-y-auto overscroll-contain lg:max-h-none lg:overflow-visible">
-        <div className="p-4 border-b border-slate-200">
-          <div className="flex items-center justify-between mb-2.5">
-            <h2 className="text-xs font-semibold text-slate-900">
-              Municípios de Sergipe
-            </h2>
-            <span className="font-mono text-xs text-slate-500 tabular-nums">
-              {filteredMunicipalities.length}
-            </span>
-          </div>
-          <label htmlFor="mun-search" className="sr-only">
-            Buscar município de Sergipe
-          </label>
-          <div className="relative">
-            <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-            <input
-              id="mun-search"
-              type="text"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Buscar município..."
-              className="w-full pl-9 pr-3 py-2.5 text-base sm:text-sm bg-slate-50 border border-slate-200 rounded-md text-slate-900 placeholder:text-slate-400 focus:outline-none focus:bg-white focus:border-slate-400"
-            />
-          </div>
-        </div>
-
-        <div className="lg:flex-1 lg:overflow-y-auto divide-y divide-slate-100">
-          {filteredMunicipalities.length === 0 ? (
-            <div className="p-6 text-center text-xs text-slate-500">
-              Nenhum município encontrado para este filtro.
+        <button
+          type="button"
+          aria-expanded={directoryOpen}
+          aria-controls="map-directory"
+          onClick={() => setDirectoryOpen((open) => !open)}
+          className="lg:hidden flex min-h-11 shrink-0 items-center gap-2 px-4 text-sm font-semibold text-slate-900"
+        >
+          <span className="truncate">Municípios de Sergipe</span>
+          <span className="ml-auto text-xs font-mono text-slate-500">{filteredMunicipalities.length}</span>
+          <ChevronDown aria-hidden="true" className={`size-4 shrink-0 ${directoryOpen ? 'rotate-180' : ''}`} />
+        </button>
+        <div id="map-directory" className={`${directoryOpen ? 'flex' : 'hidden'} lg:flex flex-col min-h-0 lg:flex-1 overflow-y-auto`}>
+          <div className="p-4 border-b border-slate-200">
+            <div className="hidden lg:flex items-center justify-between mb-2.5">
+              <h2 className="text-xs font-semibold text-slate-900">
+                Municípios de Sergipe
+              </h2>
+              <span className="font-mono text-xs text-slate-500 tabular-nums">
+                {filteredMunicipalities.length}
+              </span>
             </div>
-          ) : (
-            filteredMunicipalities.map((mun) => {
-              const c = countsByMun[mun.id];
-              const total =
-                c.ETA + c.UD + c.CAPTACAO_SUPERFICIAL + c.CAPTACAO_SUBTERRANEA;
-              const isHovered = hoveredMunId === mun.id;
-              const typeParts: string[] = [];
-              if (c.ETA > 0) typeParts.push(`${c.ETA} ETA`);
-              if (c.UD > 0) typeParts.push(`${c.UD} UD`);
-              if (c.CAPTACAO_SUPERFICIAL > 0) {
-                typeParts.push(`${c.CAPTACAO_SUPERFICIAL} Sup`);
-              }
-              if (c.CAPTACAO_SUBTERRANEA > 0) {
-                typeParts.push(`${c.CAPTACAO_SUBTERRANEA} Poço`);
-              }
-              return (
-                <button
-                  key={mun.id}
-                  type="button"
-                  onClick={() => onSelectMunicipality(mun.id)}
-                  onMouseEnter={() => setHoveredMunId(mun.id)}
-                  onMouseLeave={() => setHoveredMunId(null)}
-                  className={`w-full px-5 py-2.5 min-h-12 active:bg-slate-100 flex items-center justify-between gap-3 text-left transition-colors cursor-pointer ${
-                    isHovered ? 'bg-sky-50/70' : 'hover:bg-slate-50'
-                  }`}
-                >
-                  <div className="min-w-0">
-                    <div className="text-sm font-medium text-slate-900 truncate">
-                      {mun.name}
+            <label htmlFor="mun-search" className="sr-only">
+              Buscar município de Sergipe
+            </label>
+            <div className="relative">
+              <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <input
+                id="mun-search"
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Buscar município..."
+                className="w-full pl-9 pr-3 py-2.5 text-base sm:text-sm bg-slate-50 border border-slate-200 rounded-md text-slate-900 placeholder:text-slate-400 focus:outline-none focus:bg-white focus:border-slate-400"
+              />
+            </div>
+          </div>
+
+          <div className="lg:flex-1 lg:overflow-y-auto divide-y divide-slate-100">
+            {filteredMunicipalities.length === 0 ? (
+              <div className="p-6 text-center text-xs text-slate-500">
+                Nenhum município encontrado para este filtro.
+              </div>
+            ) : (
+              filteredMunicipalities.map((mun) => {
+                const c = countsByMun[mun.id];
+                const total =
+                  c.ETA + c.UD + c.CAPTACAO_SUPERFICIAL + c.CAPTACAO_SUBTERRANEA;
+                const isHovered = hoveredMunId === mun.id;
+                const typeParts: string[] = [];
+                if (c.ETA > 0) typeParts.push(`${c.ETA} ETA`);
+                if (c.UD > 0) typeParts.push(`${c.UD} UD`);
+                if (c.CAPTACAO_SUPERFICIAL > 0) {
+                  typeParts.push(`${c.CAPTACAO_SUPERFICIAL} Sup`);
+                }
+                if (c.CAPTACAO_SUBTERRANEA > 0) {
+                  typeParts.push(`${c.CAPTACAO_SUBTERRANEA} Poço`);
+                }
+                return (
+                  <button
+                    key={mun.id}
+                    type="button"
+                    onClick={() => onSelectMunicipality(mun.id)}
+                    onMouseEnter={() => setHoveredMunId(mun.id)}
+                    onMouseLeave={() => setHoveredMunId(null)}
+                    className={`w-full px-5 py-2.5 min-h-12 active:bg-slate-100 flex items-center justify-between gap-3 text-left transition-colors cursor-pointer ${
+                      isHovered ? 'bg-sky-50/70' : 'hover:bg-slate-50'
+                    }`}
+                  >
+                    <div className="min-w-0">
+                      <div className="text-sm font-medium text-slate-900 truncate">
+                        {mun.name}
+                      </div>
+                      <div className="text-xs text-slate-500 truncate tabular-nums">
+                        {typeParts.length > 0
+                          ? typeParts.join(' · ')
+                          : 'Sem pontos locais'}
+                      </div>
                     </div>
-                    <div className="text-xs text-slate-500 truncate tabular-nums">
-                      {typeParts.length > 0
-                        ? typeParts.join(' · ')
-                        : 'Sem pontos locais'}
-                    </div>
-                  </div>
-                  <span className="font-mono text-xs text-slate-500 tabular-nums shrink-0">
-                    {total}
-                  </span>
-                </button>
-              );
-            })
-          )}
+                    <span className="font-mono text-xs text-slate-500 tabular-nums shrink-0">
+                      {total}
+                    </span>
+                  </button>
+                );
+              })
+            )}
+          </div>
         </div>
       </aside>
 
@@ -381,6 +395,7 @@ export const StateMapView: React.FC<StateMapViewProps> = ({
                 )}
                 <button
                   type="button"
+                  aria-expanded={legendExpanded}
                   onClick={() => setLegendExpanded((prev) => !prev)}
                   title={legendExpanded ? 'Recolher legenda' : 'Expandir legenda'}
                   className="h-11 w-11 -m-2 grid place-items-center text-slate-400 hover:text-slate-700 rounded cursor-pointer"
