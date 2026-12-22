@@ -11,6 +11,7 @@ import {
   AlertTriangle,
   Clock,
   XCircle,
+  Activity,
 } from 'lucide-react';
 import {
   AppMode,
@@ -24,6 +25,17 @@ import {
 } from '../types/map';
 import { formatCoord } from '../utils/geo';
 import { StationMarkerIcon } from './StationIcons';
+import { useIguaMonitor } from '../context/IguaMonitorContext';
+import {
+  IGUA_STATUS_LABELS,
+  IGUA_STATUS_STYLES,
+  formatDistanceMeters,
+  formatFlowPair,
+  formatLastCom,
+  formatLastComAbsolute,
+  formatPressureMca,
+  iguaDeviceLabel,
+} from '../lib/igua';
 
 interface PointDetailSidebarProps {
   point: WaterPoint;
@@ -86,6 +98,10 @@ export const PointDetailSidebar: React.FC<PointDetailSidebarProps> = ({
   onToggleReposition,
 }) => {
   const [confirmDelete, setConfirmDelete] = useState(false);
+
+  const iguaMonitor = useIguaMonitor();
+  const linkedDevices = iguaMonitor.getDevicesForPoint(point.id);
+  const monitoredFlowM3h = iguaMonitor.getPointFlow(point.id);
 
   const cfg = POINT_TYPE_CONFIG[point.type];
   const directionsUrl = `https://www.google.com/maps/dir/?api=1&destination=${point.lat.toFixed(
@@ -290,6 +306,24 @@ export const PointDetailSidebar: React.FC<PointDetailSidebarProps> = ({
                     </dd>
                   </div>
                 </div>
+                {linkedDevices.length > 0 && (
+                  <div className="pt-2.5 border-t border-slate-100">
+                    <dt className="text-xs text-slate-500">
+                      Vazão monitorada (Iguá)
+                    </dt>
+                    <dd className="text-slate-900 font-medium tabular-nums mt-0.5">
+                      {monitoredFlowM3h !== null
+                        ? formatFlowPair(monitoredFlowM3h)
+                        : 'Sem leitura'}
+                    </dd>
+                    <dd className="text-[11px] text-slate-500 mt-0.5">
+                      Somatório de {linkedDevices.length}{' '}
+                      {linkedDevices.length === 1
+                        ? 'medidor Iguá'
+                        : 'medidores Iguá'}
+                    </dd>
+                  </div>
+                )}
                 <div>
                   <dt className="text-xs text-slate-500">Manancial / Fonte Hídrica</dt>
                   <dd className="text-slate-800 text-xs mt-0.5">
@@ -304,6 +338,104 @@ export const PointDetailSidebar: React.FC<PointDetailSidebarProps> = ({
                 </div>
               </dl>
             </section>
+
+            {linkedDevices.length > 0 && (
+              <section className="space-y-3" aria-label="Monitoramento Iguá">
+                <div className="flex items-center justify-between gap-2 border-b border-slate-100 pb-1.5">
+                  <h3 className="text-xs font-semibold text-slate-900 flex items-center gap-1.5">
+                    <Activity
+                      className="w-3.5 h-3.5 text-sky-600"
+                      aria-hidden="true"
+                    />
+                    Monitoramento Iguá
+                  </h3>
+                  <span className="text-[10px] font-medium text-slate-500 tabular-nums">
+                    {linkedDevices.length}{' '}
+                    {linkedDevices.length === 1 ? 'medidor' : 'medidores'}
+                  </span>
+                </div>
+                <ul className="space-y-2">
+                  {linkedDevices.map(
+                    ({ device, distanceM, status, typeDivergent, deviceType }) => {
+                      const styles = IGUA_STATUS_STYLES[status];
+                      const flowPair = formatFlowPair(device.flow_rate_m3h);
+                      const pressure = formatPressureMca(device.pressure_mca);
+                      const lastCom = formatLastCom(device.last_com_at);
+                      const lastComTitle = formatLastComAbsolute(device.last_com_at);
+                      const label = iguaDeviceLabel(device);
+                      return (
+                        <li
+                          key={device.device_id}
+                          className="rounded-lg border border-slate-200 bg-slate-50/60 p-2.5 space-y-2"
+                        >
+                          <div className="flex items-start justify-between gap-2">
+                            <div className="min-w-0">
+                              <div className="text-xs font-semibold text-slate-900 break-words">
+                                {label}
+                              </div>
+                              <div className="text-[10px] text-slate-500 truncate">
+                                {device.device_name ? `${device.device_name} · ` : ''}
+                                a {formatDistanceMeters(distanceM)} do ponto
+                              </div>
+                            </div>
+                            <span
+                              className={`inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full border px-1.5 py-0.5 text-[10px] font-medium ${styles.pill}`}
+                            >
+                              <span
+                                className={`w-1.5 h-1.5 rounded-full ${styles.dot}`}
+                                aria-hidden="true"
+                              />
+                              {IGUA_STATUS_LABELS[status]}
+                            </span>
+                          </div>
+                          {typeDivergent && (
+                            <div className="flex items-start gap-1 text-[10px] leading-snug text-amber-700">
+                              <AlertTriangle
+                                className="w-3 h-3 shrink-0 mt-px"
+                                aria-hidden="true"
+                              />
+                              <span>
+                                Tipo divergente entre as bases: medidor{' '}
+                                {deviceType ?? 'sem tipo'} · ponto {point.type}
+                              </span>
+                            </div>
+                          )}
+                          <dl
+                            className={`grid gap-x-3 gap-y-1.5 text-[11px] ${
+                              pressure ? 'grid-cols-2' : 'grid-cols-1'
+                            }`}
+                          >
+                            <div className="min-w-0">
+                              <dt className="text-slate-500">Vazão instantânea</dt>
+                              <dd className="font-medium text-slate-900 tabular-nums">
+                                {flowPair || 'Sem leitura'}
+                              </dd>
+                            </div>
+                            {pressure && (
+                              <div className="min-w-0">
+                                <dt className="text-slate-500">Pressão</dt>
+                                <dd className="font-medium text-slate-900 tabular-nums">
+                                  {pressure}
+                                </dd>
+                              </div>
+                            )}
+                            <div className="col-span-full min-w-0">
+                              <dt className="text-slate-500">Última comunicação</dt>
+                              <dd
+                                className="text-slate-800 tabular-nums"
+                                title={lastComTitle}
+                              >
+                                {lastCom}
+                              </dd>
+                            </div>
+                          </dl>
+                        </li>
+                      );
+                    }
+                  )}
+                </ul>
+              </section>
+            )}
 
             <section className="space-y-3">
               <h3 className="text-xs font-semibold text-slate-900 border-b border-slate-100 pb-1.5">

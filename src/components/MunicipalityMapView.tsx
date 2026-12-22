@@ -12,6 +12,7 @@ import {
   Search,
   ChevronDown,
   ChevronUp,
+  AlertTriangle,
 } from 'lucide-react';
 import {
   AppMode,
@@ -31,6 +32,13 @@ import {
 import { StationMarkerIcon } from './StationIcons';
 import { MapLayerSwitcher } from './MapLayerSwitcher';
 import { LeafletMapHandle, LeafletMunicipalityMap } from './LeafletMapLayers';
+import { useIguaMonitor } from '../context/IguaMonitorContext';
+import {
+  IGUA_STATUS_LABELS,
+  IGUA_STATUS_STYLES,
+  worstIguaStatus,
+} from '../lib/igua';
+import { formatM3h } from '../lib/waterPoints';
 
 interface MunicipalityMapViewProps {
   municipality: Municipality;
@@ -65,6 +73,7 @@ export const MunicipalityMapView: React.FC<MunicipalityMapViewProps> = ({
 }) => {
   const svgRef = useRef<SVGSVGElement | null>(null);
   const leafletRef = useRef<LeafletMapHandle | null>(null);
+  const iguaMonitor = useIguaMonitor();
 
   const [pointSearch, setPointSearch] = useState('');
   const [directoryOpen, setDirectoryOpen] = useState(false);
@@ -482,6 +491,13 @@ export const MunicipalityMapView: React.FC<MunicipalityMapViewProps> = ({
             ) : (
               filteredSidebarPoints.map((pt) => {
                 const isSelected = pt.id === selectedPointId;
+                const links = iguaMonitor.getDevicesForPoint(pt.id);
+                const flowSum = links.length > 0 ? iguaMonitor.getPointFlow(pt.id) : null;
+                const worstStatus =
+                  links.length > 0
+                    ? worstIguaStatus(links.map((link) => link.status))
+                    : null;
+                const hasDivergentType = links.some((link) => link.typeDivergent);
                 return (
                   <button
                     key={pt.id}
@@ -511,6 +527,40 @@ export const MunicipalityMapView: React.FC<MunicipalityMapViewProps> = ({
                         {pt.flowRate ? ` · ${pt.flowRate}` : ''}
                       </div>
                     </div>
+                    {worstStatus && (
+                      <span
+                        className="shrink-0 inline-flex items-center gap-1 whitespace-nowrap rounded-full border border-slate-200 bg-white px-1.5 py-0.5 text-[10px] font-medium text-slate-700 tabular-nums"
+                        title={`${links.length} ${
+                          links.length === 1 ? 'medidor Iguá' : 'medidores Iguá'
+                        } · ${IGUA_STATUS_LABELS[worstStatus]}${
+                          hasDivergentType
+                            ? ' · tipo divergente entre as bases'
+                            : ''
+                        }`}
+                      >
+                        <span
+                          className={`w-1.5 h-1.5 rounded-full ${IGUA_STATUS_STYLES[worstStatus].dot}`}
+                          aria-hidden="true"
+                        />
+                        <span className="sr-only">
+                          Monitoramento Iguá:{' '}
+                        </span>
+                        {flowSum !== null ? formatM3h(flowSum) : 'sem leitura'}
+                        {hasDivergentType && (
+                          <AlertTriangle
+                            className="w-3 h-3 shrink-0 text-amber-600"
+                            aria-hidden="true"
+                          />
+                        )}
+                        <span className="sr-only">
+                          {' '}
+                          · {IGUA_STATUS_LABELS[worstStatus]}
+                          {hasDivergentType
+                            ? ' · tipo divergente entre as bases'
+                            : ''}
+                        </span>
+                      </span>
+                    )}
                   </button>
                 );
               })

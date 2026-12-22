@@ -7,6 +7,7 @@ import {
   MapPin,
   ChevronDown,
   ChevronUp,
+  ChevronRight,
 } from 'lucide-react';
 import {
   MapBaseLayer,
@@ -24,6 +25,8 @@ import {
 import { LegendColorSwatch, QuadrantSummaryIcon } from './StationIcons';
 import { MapLayerSwitcher } from './MapLayerSwitcher';
 import { LeafletMapHandle, LeafletStateMap } from './LeafletMapLayers';
+import { useIguaMonitor } from '../context/IguaMonitorContext';
+import { IGUA_STATUS_LABELS, IGUA_STATUS_STYLES } from '../lib/igua';
 
 interface StateMapViewProps {
   municipalities: Municipality[];
@@ -45,6 +48,7 @@ export const StateMapView: React.FC<StateMapViewProps> = ({
   const leafletRef = useRef<LeafletMapHandle | null>(null);
   const stageRef = useRef<HTMLDivElement | null>(null);
   const tooltipRef = useRef<HTMLDivElement | null>(null);
+  const iguaMonitor = useIguaMonitor();
   const [searchQuery, setSearchQuery] = useState('');
   const [activeFilter, setActiveFilter] = useState<PointType | null>(null);
   const [directoryOpen, setDirectoryOpen] = useState(false);
@@ -126,6 +130,10 @@ export const StateMapView: React.FC<StateMapViewProps> = ({
     [municipalities, hoveredMunId]
   );
 
+  const hoveredMunIgua = hoveredMun
+    ? iguaMonitor.getMunicipalityStats(hoveredMun.id)
+    : undefined;
+
   // Track the map stage size so the floating tooltip can be clamped to it.
   useEffect(() => {
     const el = stageRef.current;
@@ -169,7 +177,7 @@ export const StateMapView: React.FC<StateMapViewProps> = ({
         ? prev
         : { width: rect.width, height: rect.height }
     );
-  }, [hoveredMun, countsByMun]);
+  }, [hoveredMun, hoveredMunIgua, countsByMun]);
 
   const handleWheel = (e: React.WheelEvent<HTMLDivElement>) => {
     if (mapLayer !== 'clean') return;
@@ -302,6 +310,7 @@ export const StateMapView: React.FC<StateMapViewProps> = ({
                 const total =
                   c.ETA + c.UD + c.CAPTACAO_SUPERFICIAL + c.CAPTACAO_SUBTERRANEA;
                 const isHovered = hoveredMunId === mun.id;
+                const iguaStats = iguaMonitor.getMunicipalityStats(mun.id);
                 const typeParts: string[] = [];
                 if (c.ETA > 0) typeParts.push(`${c.ETA} ETA`);
                 if (c.UD > 0) typeParts.push(`${c.UD} UD`);
@@ -331,6 +340,25 @@ export const StateMapView: React.FC<StateMapViewProps> = ({
                           ? typeParts.join(' · ')
                           : 'Sem pontos locais'}
                       </div>
+                      {iguaStats && (
+                        <div
+                          className="mt-1 inline-flex items-center gap-1 rounded-full border border-slate-200 bg-slate-50 px-1.5 py-0.5 text-[10px] font-medium text-slate-600 tabular-nums"
+                          title={`${iguaStats.devices} ${
+                            iguaStats.devices === 1
+                              ? 'medidor Iguá'
+                              : 'medidores Iguá'
+                          } · ${IGUA_STATUS_LABELS[iguaStats.worstStatus]}`}
+                        >
+                          <span
+                            className={`w-1.5 h-1.5 rounded-full ${IGUA_STATUS_STYLES[iguaStats.worstStatus].dot}`}
+                            aria-hidden="true"
+                          />
+                          {iguaStats.devices}{' '}
+                          {iguaStats.devices === 1
+                            ? 'medidor Iguá'
+                            : 'medidores Iguá'}
+                        </div>
+                      )}
                     </div>
                     <span className="font-mono text-xs text-slate-500 tabular-nums shrink-0">
                       {total}
@@ -610,6 +638,17 @@ export const StateMapView: React.FC<StateMapViewProps> = ({
                 </div>
               ))}
             </div>
+            {hoveredMunIgua && (
+              <div className="mt-1.5 flex items-center gap-1.5 text-[11px] text-slate-300 tabular-nums">
+                <span
+                  className={`w-1.5 h-1.5 rounded-full ${IGUA_STATUS_STYLES[hoveredMunIgua.worstStatus].dot}`}
+                  aria-hidden="true"
+                />
+                {hoveredMunIgua.devices}{' '}
+                {hoveredMunIgua.devices === 1 ? 'medidor Iguá' : 'medidores Iguá'}{' '}
+                monitorando
+              </div>
+            )}
             <div className="mt-2 text-[11px] text-sky-300 flex items-center gap-1">
               <MapPin className="w-3 h-3" />
               Clique para abrir o município

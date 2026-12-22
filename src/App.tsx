@@ -29,6 +29,7 @@ import {
 import { StateMapView } from './components/StateMapView';
 import { MunicipalityMapView } from './components/MunicipalityMapView';
 import { PointDetailSidebar } from './components/PointDetailSidebar';
+import { IguaMonitorProvider } from './context/IguaMonitorContext';
 import { APP_VERSION } from './version';
 import {
   fetchIsEditor,
@@ -607,7 +608,8 @@ export default function App() {
   };
 
   return (
-    <div className="h-dvh w-full flex flex-col bg-slate-50 text-slate-900 overflow-hidden pb-[env(safe-area-inset-bottom,0px)]">
+    <IguaMonitorProvider points={points}>
+      <div className="h-dvh w-full flex flex-col bg-slate-50 text-slate-900 overflow-hidden pb-[env(safe-area-inset-bottom,0px)]">
       {/* Top Bar: Centered title with build version and Export action */}
       <header className="h-[calc(3rem_+_env(safe-area-inset-top,0px))] pt-[env(safe-area-inset-top,0px)] px-3 sm:px-6 sm:h-14 sm:pt-0 shrink-0 bg-white border-b border-slate-200 grid grid-cols-[1fr_auto_1fr] items-center gap-4">
         <div className="min-w-0" />
@@ -1022,6 +1024,7 @@ export default function App() {
           <span className="font-mono tabular-nums">v{APP_VERSION}</span>
         </div>
       </footer>
-    </div>
+      </div>
+    </IguaMonitorProvider>
   );
 }
