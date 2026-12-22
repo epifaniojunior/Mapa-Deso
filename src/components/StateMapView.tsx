@@ -8,6 +8,9 @@ import {
   ChevronDown,
   ChevronUp,
   ChevronRight,
+  Droplets,
+  RadioTower,
+  X,
 } from 'lucide-react';
 import {
   MapBaseLayer,
@@ -37,6 +40,8 @@ interface StateMapViewProps {
   onSelectMunicipality: (municipalityId: string) => void;
 }
 
+type IguaQuickFilter = 'flow' | 'meter';
+
 export const StateMapView: React.FC<StateMapViewProps> = ({
   municipalities,
   points,
@@ -49,8 +54,11 @@ export const StateMapView: React.FC<StateMapViewProps> = ({
   const stageRef = useRef<HTMLDivElement | null>(null);
   const tooltipRef = useRef<HTMLDivElement | null>(null);
   const iguaMonitor = useIguaMonitor();
+  const { getDevicesForPoint: getIguaDevicesForPoint, getPointFlow: getIguaPointFlow } =
+    iguaMonitor;
   const [searchQuery, setSearchQuery] = useState('');
   const [activeFilter, setActiveFilter] = useState<PointType | null>(null);
+  const [iguaFilter, setIguaFilter] = useState<IguaQuickFilter | null>(null);
   const [directoryOpen, setDirectoryOpen] = useState(false);
   const [legendExpanded, setLegendExpanded] = useState(() =>
     typeof window === 'undefined'
@@ -89,6 +97,27 @@ export const StateMapView: React.FC<StateMapViewProps> = ({
     return map;
   }, [municipalities, points]);
 
+  const iguaMunicipalities = useMemo(() => {
+    const withMeter = new Set<string>();
+    const withFlow = new Set<string>();
+    for (const pt of points) {
+      if (getIguaDevicesForPoint(pt.id).length === 0) continue;
+      withMeter.add(pt.municipalityId);
+      if (getIguaPointFlow(pt.id) !== null) {
+        withFlow.add(pt.municipalityId);
+      }
+    }
+    return { withMeter, withFlow };
+  }, [points, getIguaDevicesForPoint, getIguaPointFlow]);
+
+  const iguaQuickCounts = useMemo(
+    () => ({
+      flow: iguaMunicipalities.withFlow.size,
+      meter: iguaMunicipalities.withMeter.size,
+    }),
+    [iguaMunicipalities]
+  );
+
   const stateTotals = useMemo(() => {
     const totals: Record<PointType, number> = {
       ETA: 0,
@@ -119,11 +148,32 @@ export const StateMapView: React.FC<StateMapViewProps> = ({
     const q = searchQuery.trim().toLowerCase();
     return municipalities.filter((m) => {
       const matchesSearch = !q || m.name.toLowerCase().includes(q);
-      const matchesFilter =
+      const matchesTypeFilter =
         !activeFilter || (countsByMun[m.id]?.[activeFilter] ?? 0) > 0;
-      return matchesSearch && matchesFilter;
+      const matchesIguaFilter =
+        !iguaFilter ||
+        (iguaFilter === 'flow'
+          ? iguaMunicipalities.withFlow.has(m.id)
+          : iguaMunicipalities.withMeter.has(m.id));
+      return matchesSearch && matchesTypeFilter && matchesIguaFilter;
     });
-  }, [municipalities, searchQuery, activeFilter, countsByMun]);
+  }, [
+    municipalities,
+    searchQuery,
+    activeFilter,
+    countsByMun,
+    iguaFilter,
+    iguaMunicipalities,
+  ]);
+
+  const hasActiveDirectoryFilters = Boolean(
+    searchQuery.trim() || activeFilter || iguaFilter
+  );
+  const clearDirectoryFilters = () => {
+    setSearchQuery('');
+    setActiveFilter(null);
+    setIguaFilter(null);
+  };
 
   const hoveredMun = useMemo(
     () => municipalities.find((m) => m.id === hoveredMunId) || null,
@@ -297,12 +347,92 @@ export const StateMapView: React.FC<StateMapViewProps> = ({
                 className="w-full pl-9 pr-3 py-2.5 text-base sm:text-sm bg-slate-50 border border-slate-200 rounded-md text-slate-900 placeholder:text-slate-400 focus:outline-none focus:bg-white focus:border-slate-400"
               />
             </div>
+            {iguaMonitor.configured && (
+              <div
+                role="group"
+                aria-label="Filtros rápidos Iguá"
+                className="mt-2.5 flex flex-wrap gap-1.5"
+              >
+                <button
+                  type="button"
+                  onClick={() =>
+                    setIguaFilter((prev) => (prev === 'flow' ? null : 'flow'))
+                  }
+                  aria-pressed={iguaFilter === 'flow'}
+                  aria-label={
+                    iguaMonitor.loading
+                      ? 'Com vazão Iguá'
+                      : `Com vazão Iguá: ${iguaQuickCounts.flow} ${
+                          iguaQuickCounts.flow === 1 ? 'município' : 'municípios'
+                        }`
+                  }
+                  title="Municípios com ao menos um ponto ligado a medidor Iguá com leitura de vazão"
+                  className={`inline-flex min-h-11 sm:min-h-9 items-center gap-1.5 rounded-full border px-2.5 py-1.5 text-[11px] font-medium transition-colors cursor-pointer ${
+                    iguaFilter === 'flow'
+                      ? 'border-sky-300 bg-sky-50 text-sky-800'
+                      : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
+                  }`}
+                >
+                  <Droplets className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                  <span>Com vazão Iguá</span>
+                  <span className="font-mono text-[10px] tabular-nums opacity-80">
+                    {iguaMonitor.loading ? '…' : iguaQuickCounts.flow}
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() =>
+                    setIguaFilter((prev) => (prev === 'meter' ? null : 'meter'))
+                  }
+                  aria-pressed={iguaFilter === 'meter'}
+                  aria-label={
+                    iguaMonitor.loading
+                      ? 'Com medidor Iguá'
+                      : `Com medidor Iguá: ${iguaQuickCounts.meter} ${
+                          iguaQuickCounts.meter === 1 ? 'município' : 'municípios'
+                        }`
+                  }
+                  title="Municípios com ao menos um ponto ligado a medidor Iguá"
+                  className={`inline-flex min-h-11 sm:min-h-9 items-center gap-1.5 rounded-full border px-2.5 py-1.5 text-[11px] font-medium transition-colors cursor-pointer ${
+                    iguaFilter === 'meter'
+                      ? 'border-sky-300 bg-sky-50 text-sky-800'
+                      : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
+                  }`}
+                >
+                  <RadioTower className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                  <span>Com medidor Iguá</span>
+                  <span className="font-mono text-[10px] tabular-nums opacity-80">
+                    {iguaMonitor.loading ? '…' : iguaQuickCounts.meter}
+                  </span>
+                </button>
+              </div>
+            )}
+            {hasActiveDirectoryFilters && (
+              <button
+                type="button"
+                onClick={clearDirectoryFilters}
+                className="mt-1.5 inline-flex min-h-11 sm:min-h-9 items-center gap-1 text-[11px] font-medium text-sky-700 hover:text-sky-900 underline underline-offset-2 cursor-pointer"
+              >
+                <X className="w-3.5 h-3.5" aria-hidden="true" />
+                Limpar filtros
+              </button>
+            )}
           </div>
 
           <div className="lg:flex-1 lg:overflow-y-auto divide-y divide-slate-100">
             {filteredMunicipalities.length === 0 ? (
-              <div className="p-6 text-center text-xs text-slate-500">
-                Nenhum município encontrado para este filtro.
+              <div className="p-6 text-center text-xs text-slate-500 space-y-1">
+                <p>Nenhum município encontrado para os filtros atuais.</p>
+                {hasActiveDirectoryFilters && (
+                  <button
+                    type="button"
+                    onClick={clearDirectoryFilters}
+                    className="inline-flex min-h-11 sm:min-h-9 items-center gap-1 px-2 text-xs font-medium text-sky-700 hover:text-sky-900 underline underline-offset-2 cursor-pointer"
+                  >
+                    <X className="w-3.5 h-3.5" aria-hidden="true" />
+                    Limpar filtros
+                  </button>
+                )}
               </div>
             ) : (
               filteredMunicipalities.map((mun) => {

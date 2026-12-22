@@ -13,6 +13,9 @@ import {
   ChevronDown,
   ChevronUp,
   AlertTriangle,
+  Droplets,
+  RadioTower,
+  X,
 } from 'lucide-react';
 import {
   AppMode,
@@ -56,6 +59,8 @@ interface MunicipalityMapViewProps {
   onUpdateMunicipalityNotes: (municipalityId: string, notes: string) => void;
 }
 
+type IguaPointFilter = 'flow' | 'meter';
+
 export const MunicipalityMapView: React.FC<MunicipalityMapViewProps> = ({
   municipality,
   points,
@@ -74,8 +79,14 @@ export const MunicipalityMapView: React.FC<MunicipalityMapViewProps> = ({
   const svgRef = useRef<SVGSVGElement | null>(null);
   const leafletRef = useRef<LeafletMapHandle | null>(null);
   const iguaMonitor = useIguaMonitor();
+  const {
+    configured: iguaConfigured,
+    getDevicesForPoint: getIguaDevicesForPoint,
+    getPointFlow: getIguaPointFlow,
+  } = iguaMonitor;
 
   const [pointSearch, setPointSearch] = useState('');
+  const [iguaFilter, setIguaFilter] = useState<IguaPointFilter | null>(null);
   const [directoryOpen, setDirectoryOpen] = useState(false);
   const [legendExpanded, setLegendExpanded] = useState(() =>
     typeof window === 'undefined'
@@ -109,6 +120,7 @@ export const MunicipalityMapView: React.FC<MunicipalityMapViewProps> = ({
     });
     setShowSede(true);
     setPointSearch('');
+    setIguaFilter(null);
     setHoveredPointId(null);
     setZoom(1);
     setPan({ x: 0, y: 0 });
@@ -172,17 +184,39 @@ export const MunicipalityMapView: React.FC<MunicipalityMapViewProps> = ({
     [points, visibleTypes]
   );
 
+  const iguaPointIds = useMemo(() => {
+    const withMeter = new Set<string>();
+    const withFlow = new Set<string>();
+    for (const p of visiblePoints) {
+      if (getIguaDevicesForPoint(p.id).length === 0) continue;
+      withMeter.add(p.id);
+      if (getIguaPointFlow(p.id) !== null) withFlow.add(p.id);
+    }
+    return { withMeter, withFlow };
+  }, [visiblePoints, getIguaDevicesForPoint, getIguaPointFlow]);
+
   const filteredSidebarPoints = useMemo(() => {
     const q = pointSearch.trim().toLowerCase();
-    if (!q) return visiblePoints;
-    return visiblePoints.filter(
-      (p) =>
+    return visiblePoints.filter((p) => {
+      const matchesSearch =
+        !q ||
         p.name.toLowerCase().includes(q) ||
         (p.officialId && p.officialId.toLowerCase().includes(q)) ||
         p.code.toLowerCase().includes(q) ||
-        p.status.toLowerCase().includes(q)
-    );
-  }, [visiblePoints, pointSearch]);
+        p.status.toLowerCase().includes(q);
+      if (!matchesSearch) return false;
+      if (!iguaFilter) return true;
+      return iguaFilter === 'meter'
+        ? iguaPointIds.withMeter.has(p.id)
+        : iguaPointIds.withFlow.has(p.id);
+    });
+  }, [visiblePoints, pointSearch, iguaFilter, iguaPointIds]);
+
+  const hasActivePointFilters = Boolean(pointSearch.trim() || iguaFilter);
+  const clearPointFilters = () => {
+    setPointSearch('');
+    setIguaFilter(null);
+  };
 
   const placedMarkers = useMemo(() => {
     const threshold = 14 / zoom;
@@ -430,6 +464,76 @@ export const MunicipalityMapView: React.FC<MunicipalityMapViewProps> = ({
                 className="w-full pl-9 pr-3 py-2.5 text-base sm:text-sm bg-slate-50 border border-slate-200 rounded-md text-slate-900 placeholder:text-slate-400 focus:outline-none focus:bg-white focus:border-slate-400"
               />
             </div>
+            {iguaConfigured && (
+              <div
+                role="group"
+                aria-label="Filtros rápidos Iguá"
+                className="mt-2.5 flex flex-wrap gap-1.5"
+              >
+                <button
+                  type="button"
+                  onClick={() =>
+                    setIguaFilter((prev) => (prev === 'meter' ? null : 'meter'))
+                  }
+                  aria-pressed={iguaFilter === 'meter'}
+                  aria-label={
+                    iguaMonitor.loading
+                      ? 'Com medidor Iguá'
+                      : `Com medidor Iguá: ${iguaPointIds.withMeter.size} ${
+                          iguaPointIds.withMeter.size === 1 ? 'ponto' : 'pontos'
+                        }`
+                  }
+                  title="Pontos ligados a ao menos um medidor Iguá"
+                  className={`inline-flex min-h-11 sm:min-h-9 items-center gap-1.5 rounded-full border px-2.5 py-1.5 text-[11px] font-medium transition-colors cursor-pointer ${
+                    iguaFilter === 'meter'
+                      ? 'border-sky-300 bg-sky-50 text-sky-800'
+                      : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
+                  }`}
+                >
+                  <RadioTower className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                  <span>Com medidor Iguá</span>
+                  <span className="font-mono text-[10px] tabular-nums opacity-80">
+                    {iguaMonitor.loading ? '…' : iguaPointIds.withMeter.size}
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() =>
+                    setIguaFilter((prev) => (prev === 'flow' ? null : 'flow'))
+                  }
+                  aria-pressed={iguaFilter === 'flow'}
+                  aria-label={
+                    iguaMonitor.loading
+                      ? 'Com vazão Iguá'
+                      : `Com vazão Iguá: ${iguaPointIds.withFlow.size} ${
+                          iguaPointIds.withFlow.size === 1 ? 'ponto' : 'pontos'
+                        }`
+                  }
+                  title="Pontos com medidor Iguá e leitura de vazão disponível"
+                  className={`inline-flex min-h-11 sm:min-h-9 items-center gap-1.5 rounded-full border px-2.5 py-1.5 text-[11px] font-medium transition-colors cursor-pointer ${
+                    iguaFilter === 'flow'
+                      ? 'border-sky-300 bg-sky-50 text-sky-800'
+                      : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
+                  }`}
+                >
+                  <Droplets className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                  <span>Com vazão Iguá</span>
+                  <span className="font-mono text-[10px] tabular-nums opacity-80">
+                    {iguaMonitor.loading ? '…' : iguaPointIds.withFlow.size}
+                  </span>
+                </button>
+              </div>
+            )}
+            {hasActivePointFilters && (
+              <button
+                type="button"
+                onClick={clearPointFilters}
+                className="mt-1.5 inline-flex min-h-11 sm:min-h-9 items-center gap-1 text-[11px] font-medium text-sky-700 hover:text-sky-900 underline underline-offset-2 cursor-pointer"
+              >
+                <X className="w-3.5 h-3.5" aria-hidden="true" />
+                Limpar filtros
+              </button>
+            )}
           </div>
 
           {/* Add Point Controls (Edit Mode only) */}
@@ -482,6 +586,16 @@ export const MunicipalityMapView: React.FC<MunicipalityMapViewProps> = ({
                 <p className="text-xs text-slate-500 leading-relaxed">
                   Nenhuma unidade local encontrada para os filtros atuais.
                 </p>
+                {hasActivePointFilters && (
+                  <button
+                    type="button"
+                    onClick={clearPointFilters}
+                    className="mt-1 inline-flex min-h-11 sm:min-h-9 items-center gap-1 px-2 text-xs font-medium text-sky-700 hover:text-sky-900 underline underline-offset-2 cursor-pointer"
+                  >
+                    <X className="w-3.5 h-3.5" aria-hidden="true" />
+                    Limpar filtros
+                  </button>
+                )}
                 {mode === 'edit' && (
                   <p className="text-xs text-amber-700 mt-2">
                     Use os botões acima para adicionar um novo ponto no mapa.
