@@ -25,6 +25,7 @@ import {
 } from '../types/map';
 import { formatCoord } from '../utils/geo';
 import { StationMarkerIcon } from './StationIcons';
+import { IspPointSection } from './IspPointSection';
 import { useIguaMonitor } from '../context/IguaMonitorContext';
 import {
   IGUA_STATUS_LABELS,
@@ -450,6 +451,8 @@ export const PointDetailSidebar: React.FC<PointDetailSidebarProps> = ({
               monitoredFlowM3h={monitoredFlowM3h}
             />
 
+            <IspPointSection pointName={point.name} />
+
             <section className="space-y-3">
               <h3 className="text-xs font-semibold text-slate-900 border-b border-slate-100 pb-1.5">
                 Localização Geográfica
@@ -549,6 +552,7 @@ export const PointDetailSidebar: React.FC<PointDetailSidebarProps> = ({
               linkedDevices={linkedDevices}
               monitoredFlowM3h={monitoredFlowM3h}
             />
+            <IspPointSection pointName={point.name} />
             <div className="space-y-3">
               <div>
                 <label

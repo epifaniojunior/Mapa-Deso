@@ -15,6 +15,7 @@ import {
   Loader2,
   LogIn,
   LogOut,
+  Target,
 } from 'lucide-react';
 import rawData from './data/sergipeData.json';
 import {
@@ -29,6 +30,7 @@ import {
 import { StateMapView } from './components/StateMapView';
 import { MunicipalityMapView } from './components/MunicipalityMapView';
 import { PointDetailSidebar } from './components/PointDetailSidebar';
+import { IspMetasPanel } from './components/IspMetasPanel';
 import { IguaMonitorProvider } from './context/IguaMonitorContext';
 import { APP_VERSION } from './version';
 import {
@@ -127,6 +129,7 @@ export default function App() {
   const [backupMenuOpen, setBackupMenuOpen] = useState(false);
   const [pendingImport, setPendingImport] = useState<PendingImport | null>(null);
   const [mapLayer, setMapLayer] = useState<MapBaseLayer>('clean');
+  const [showIspPanel, setShowIspPanel] = useState(false);
   const [isEditor, setIsEditor] = useState(false);
   const [authReady, setAuthReady] = useState(!isSupabaseConfigured);
   const [authLoading, setAuthLoading] = useState(false);
@@ -334,12 +337,14 @@ export default function App() {
     setSelectedMunicipalityId(munId);
     setSelectedPointId(null);
     setRepositioningPointId(null);
+    setShowIspPanel(false);
   };
 
   const handleBackToState = () => {
     setSelectedMunicipalityId(null);
     setSelectedPointId(null);
     setRepositioningPointId(null);
+    setShowIspPanel(false);
   };
 
   const handleModeChange = (nextMode: AppMode) => {
@@ -612,7 +617,22 @@ export default function App() {
       <div className="h-dvh w-full flex flex-col bg-slate-50 text-slate-900 overflow-hidden pb-[env(safe-area-inset-bottom,0px)]">
       {/* Top Bar: Centered title with build version and Export action */}
       <header className="h-[calc(3rem_+_env(safe-area-inset-top,0px))] pt-[env(safe-area-inset-top,0px)] px-3 sm:px-6 sm:h-14 sm:pt-0 shrink-0 bg-white border-b border-slate-200 grid grid-cols-[1fr_auto_1fr] items-center gap-4">
-        <div className="min-w-0" />
+        <div className="min-w-0 flex items-center justify-start">
+          <button
+            type="button"
+            onClick={() => setShowIspPanel(true)}
+            aria-label="Abrir painel de metas ISP"
+            title="Metas ISP"
+            className={`inline-flex items-center gap-1.5 h-10 sm:h-9 px-2.5 sm:px-3 rounded-md text-xs font-medium border transition-colors cursor-pointer whitespace-nowrap ${
+              showIspPanel
+                ? 'border-slate-900 bg-slate-900 text-white hover:bg-slate-800'
+                : 'border-slate-200 text-slate-700 hover:bg-slate-50'
+            }`}
+          >
+            <Target className="w-3.5 h-3.5" aria-hidden="true" />
+            <span className="hidden sm:inline">Metas ISP</span>
+          </button>
+        </div>
 
         <button
           type="button"
@@ -860,7 +880,9 @@ export default function App() {
 
       {/* Main Content Area */}
       <main className="flex-1 flex min-h-0 min-w-0 overflow-hidden relative">
-        {!selectedMunicipality ? (
+        {showIspPanel ? (
+          <IspMetasPanel onClose={() => setShowIspPanel(false)} />
+        ) : !selectedMunicipality ? (
           <StateMapView
             municipalities={municipalities}
             points={points}
