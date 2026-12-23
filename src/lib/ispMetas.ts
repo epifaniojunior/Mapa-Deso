@@ -273,3 +273,59 @@ export function ispItemTemLeitura(
   if (monthIndexes) return monthIndexes.some((i) => item.meses[i] != null);
   return item.meses.some((m) => m != null);
 }
+
+export interface IspItemMeta {
+  /** Vazão meta: 98% da demanda contratada horária (m³/h). */
+  metaH: number;
+  /** Volume meta: 98% da demanda contratada anual (m³/ano). */
+  metaAno: number;
+  /** Vazão meta convertida em litros por segundo (l/s). */
+  metaLps: number;
+  /** Quanto falta de vazão para atingir a meta (m³/h); 0 se já atingiu. */
+  gapH: number;
+  /** Quanto falta de volume para atingir a meta (m³/ano); 0 se já atingiu. */
+  gapAno: number;
+  /** Folga de vazão acima da meta (m³/h); 0 se está abaixo. */
+  folgaH: number;
+  /** Folga de volume acima da meta (m³/ano); 0 se está abaixo. */
+  folgaAno: number;
+  /** Pontos percentuais abaixo da meta (0 se já atingiu). */
+  gapPp: number;
+}
+
+/**
+ * Metas que um item precisa bater para atingir o ISP de 98%
+ * (98% da demanda contratada) e a distância (falta/folga) até elas.
+ */
+export function ispItemMeta(item: IspItem): IspItemMeta {
+  const metaH = item.contratoH * (ISP_META_PCT / 100);
+  const metaAno = item.contratoAno * (ISP_META_PCT / 100);
+  return {
+    metaH,
+    metaAno,
+    metaLps: metaH / 3.6,
+    gapH: Math.max(0, metaH - item.fornecidoH),
+    gapAno: Math.max(0, metaAno - item.fornecidoAno),
+    folgaH: Math.max(0, item.fornecidoH - metaH),
+    folgaAno: Math.max(0, item.fornecidoAno - metaAno),
+    gapPp: Math.max(0, ISP_META_PCT - item.ispRefPct),
+  };
+}
+
+/** Volume anual em m³/ano (pt-BR, casas adaptadas): 430752 → "430.752 m³/ano". */
+export function fmtM3Ano(n: number): string {
+  if (!Number.isFinite(n)) return '—';
+  const abs = Math.abs(n);
+  const casas = abs >= 1000 ? 0 : abs >= 10 ? 1 : 2;
+  const formatted = new Intl.NumberFormat('pt-BR', {
+    minimumFractionDigits: 0,
+    maximumFractionDigits: casas,
+  }).format(n);
+  return `${formatted} m³/ano`;
+}
+
+/** Vazão em litros por segundo com 2 casas: fmtLps(13.386) → "13,39 l/s". */
+export function fmtLps(n: number): string {
+  if (!Number.isFinite(n)) return '—';
+  return `${formatDecimal(n, 2)} l/s`;
+}
